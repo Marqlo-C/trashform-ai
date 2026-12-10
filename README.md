@@ -141,7 +141,8 @@ Development setup, tests, project layout and model training are in [CONTRIBUTING
 
 ## Team
 
-Built by [Aktan Azat](https://github.com/aktanazat) and [Marq Lott](https://marqlo-c.github.io).
+- [Marq Lott](https://marqlo-c.github.io): trained the MobileNetV2 classifier; current app, browser inference and API
+- [Aktan Azat](https://github.com/aktanazat): original web app, Claude integration and impact estimates
 
 ## License
 
