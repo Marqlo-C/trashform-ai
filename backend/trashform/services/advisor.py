@@ -27,6 +27,26 @@ FALLBACK_TIPS = {
         'action': 'Rinse containers and check the resin number before recycling.',
         'best_practice': 'Numbers 1 (PET) and 2 (HDPE) are the most widely accepted.',
     },
+    'cardboard_training_set': {
+        'tip': 'Cardboard fibers can be recycled five to seven times before they get too short to use.',
+        'action': 'Flatten boxes and remove plastic tape and packing material.',
+        'best_practice': 'Keep it dry: wet or greasy cardboard (like pizza boxes) belongs in compost.',
+    },
+    'paper_training_set': {
+        'tip': 'Recycling a ton of paper saves roughly 17 trees and 26,000 liters of water.',
+        'action': 'Remove plastic windows, spiral bindings and food-stained sheets.',
+        'best_practice': 'Shredded paper often jams sorting machines; bag it or compost it.',
+    },
+    'metal_training_set': {
+        'tip': 'Recycled aluminum uses about 95% less energy than making it from ore.',
+        'action': 'Rinse cans; there is no need to crush them, sorting machines prefer them whole.',
+        'best_practice': 'Aluminum foil and trays are recyclable too if clean and balled up.',
+    },
+    'clothes_training_set': {
+        'tip': 'Most discarded textiles could be reused or recycled, but end up in landfill.',
+        'action': 'Wash items and donate anything still wearable.',
+        'best_practice': 'Worn-out fabric can go to textile recycling bins, even with holes.',
+    },
     'glass_training_set': {
         'tip': 'Glass can be recycled endlessly without losing quality.',
         'action': 'Remove lids and rinse containers before recycling.',

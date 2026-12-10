@@ -49,7 +49,8 @@ def format_tree_time(days: float) -> str:
         return f'{days / 30:.1f} tree-months'
     if days >= 7:
         return f'{days / 7:.1f} tree-weeks'
-    return f'{days:.0f} tree-days'
+    whole = round(days)
+    return f'{whole} tree-day' if whole == 1 else f'{whole} tree-days'
 
 
 def calculate_impact(class_name: str, size: str = 'medium') -> dict:

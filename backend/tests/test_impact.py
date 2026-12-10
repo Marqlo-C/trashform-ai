@@ -41,7 +41,7 @@ def test_estimate_size_depends_on_material():
 
 
 @pytest.mark.parametrize('days,text', [
-    (3, '3 tree-days'), (14, '2.0 tree-weeks'), (60, '2.0 tree-months'), (730, '2.0 tree-years'),
+    (3, '3 tree-days'), (1.2, '1 tree-day'), (14, '2.0 tree-weeks'), (60, '2.0 tree-months'), (730, '2.0 tree-years'),
 ])
 def test_format_tree_time(days, text):
     assert format_tree_time(days) == text
