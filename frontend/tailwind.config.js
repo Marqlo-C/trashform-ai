@@ -5,6 +5,7 @@ export default {
   theme: {
     extend: {
       colors: {
+        sky: 'rgb(var(--sky) / <alpha-value>)',
         paper: 'rgb(var(--paper) / <alpha-value>)',
         card: 'rgb(var(--card) / <alpha-value>)',
         sunk: 'rgb(var(--sunk) / <alpha-value>)',

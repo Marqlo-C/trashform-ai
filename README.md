@@ -27,7 +27,9 @@
 - **Local guidance from Claude.** Nearby drop-off locations (linked to Google Maps) and practical, material-specific tips. Without an API key, the app falls back to built-in guidance instead of failing.
 - **Impact estimates.** CO₂, driving miles, energy, and water saved, using EPA and Carbon Trust factors scaled by the item's estimated size.
 - **Personal dashboard.** Running totals, a breakdown by material, recent history, yearly projections, and achievements.
-- **Polished UI.** Responsive from phone to desktop, with automatic light and dark themes, drag-and-drop or camera upload, and accessible markup.
+- **"Which bin?" guide.** Search 40+ everyday items that trip people up (pizza boxes, coffee cups, batteries) and filter by bin. Works with no photo and no AI.
+- **Sorting game.** Eight random items, five bins, number-key shortcuts, streaks and a saved best score.
+- **Crafted UI.** A scroll-driven story, a dot-grid background that reacts to your cursor and ripples on results, count-up stats, and System / Light / Dark themes with a circular reveal transition. Responsive, keyboard-accessible, and respects reduced-motion settings.
 
 <p align="center">
   <img src="docs/screenshots/result.jpg" alt="Classification result with impact, guidance and drop-off locations" width="900">

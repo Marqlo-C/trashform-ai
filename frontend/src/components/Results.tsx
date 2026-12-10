@@ -1,11 +1,12 @@
 import { CATEGORY_INFO, mass, number, percent } from '../lib/format';
 import type { PredictResult } from '../lib/types';
+import { CountUp, Reveal } from './Motion';
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Stat({ label, value, format, sub }: { label: string; value: number; format: (n: number) => string; sub?: string }) {
   return (
     <div className="rounded-lg border border-line bg-paper/60 p-4">
       <p className="label !text-[10px]">{label}</p>
-      <p className="mt-2 font-serif text-2xl leading-none">{value}</p>
+      <p className="mt-2 font-serif text-2xl leading-none tabular-nums"><CountUp value={value} format={format} /></p>
       {sub && <p className="mt-1.5 text-xs text-ink-3">{sub}</p>}
     </div>
   );
@@ -25,12 +26,12 @@ export function Results({ result, preview }: { result: PredictResult; preview: s
 
   return (
     <section id="result" className="scroll-mt-20 border-y border-line bg-card/50">
-      <div className="mx-auto max-w-6xl animate-rise px-5 py-16 sm:px-8">
+      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
         <p className="label mb-8">~/result</p>
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           {/* Identification */}
-          <div className="panel overflow-hidden">
+          <Reveal className="panel overflow-hidden">
             <img src={preview} alt="Analyzed item" className="aspect-[4/3] w-full object-cover" />
             <div className="p-6">
               <div className="flex items-start justify-between gap-4">
@@ -66,11 +67,11 @@ export function Results({ result, preview }: { result: PredictResult; preview: s
                 )}
               </div>
             </div>
-          </div>
+          </Reveal>
 
           <div className="space-y-8">
             {/* Impact */}
-            <div>
+            <Reveal delay={120}>
               <div className="mb-3 flex items-baseline justify-between">
                 <h3 className="font-serif text-2xl">Your impact</h3>
                 <span className="font-mono text-[11px] text-ink-3">
@@ -78,15 +79,15 @@ export function Results({ result, preview }: { result: PredictResult; preview: s
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Stat label="co₂ kept out" value={mass(impact.total_impact_kg)} sub="vs. landfill + new material" />
-                <Stat label="driving avoided" value={`${number(impact.car_miles_equivalent, 2)} mi`} sub="average passenger car" />
-                <Stat label="energy saved" value={`${number(impact.energy_saved_kwh, 2)} kWh`} />
-                <Stat label="water saved" value={`${number(impact.water_saved_liters, 0)} L`} sub={impact.tree_absorption_equivalent} />
+                <Stat label="co₂ kept out" value={impact.total_impact_kg} format={mass} sub="vs. landfill + new material" />
+                <Stat label="driving avoided" value={impact.car_miles_equivalent} format={(n) => `${number(n, 2)} mi`} sub="average passenger car" />
+                <Stat label="energy saved" value={impact.energy_saved_kwh} format={(n) => `${number(n, 2)} kWh`} />
+                <Stat label="water saved" value={impact.water_saved_liters} format={(n) => `${number(n, 0)} L`} sub={impact.tree_absorption_equivalent} />
               </div>
-            </div>
+            </Reveal>
 
             {/* Guidance */}
-            <div className="panel p-6">
+            <Reveal delay={240} className="panel p-6">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="font-serif text-2xl">What to do</h3>
                 <SourceTag source={guidance.source} />
@@ -103,10 +104,10 @@ export function Results({ result, preview }: { result: PredictResult; preview: s
                   </div>
                 ))}
               </dl>
-            </div>
+            </Reveal>
 
             {/* Centers */}
-            <div>
+            <Reveal delay={360}>
               <div className="mb-3 flex items-baseline justify-between">
                 <h3 className="font-serif text-2xl">Where to take it</h3>
                 <span className="font-mono text-[11px] text-ink-3">near {location.label}</span>
@@ -133,7 +134,7 @@ export function Results({ result, preview }: { result: PredictResult; preview: s
               {centers[0]?.source === 'claude' && (
                 <p className="mt-3 text-xs text-ink-3">AI-suggested locations. Call ahead to confirm hours and accepted items.</p>
               )}
-            </div>
+            </Reveal>
           </div>
         </div>
       </div>

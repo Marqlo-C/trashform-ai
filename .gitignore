@@ -13,7 +13,7 @@ env/
 !.env.example
 
 # Runtime data
-data/
+/data/
 
 # Training artifacts (keep the shipped model)
 models/*.h5

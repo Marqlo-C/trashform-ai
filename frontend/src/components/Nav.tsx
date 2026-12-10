@@ -1,8 +1,12 @@
 import type { Health } from '../lib/types';
+import { ThemeToggle } from './ThemeToggle';
+import { ScrollProgress } from './ScrollProgress';
 
 const links = [
-  { href: '#classify', label: 'Classify' },
-  { href: '#how', label: 'How it works' },
+  { href: '#why', label: 'Why' },
+  { href: '#classify', label: 'Identify' },
+  { href: '#guide', label: 'Guide' },
+  { href: '#play', label: 'Play' },
   { href: '#impact', label: 'Impact' },
 ];
 
@@ -12,16 +16,14 @@ function StatusDot({ on }: { on: boolean }) {
 
 export function Nav({ health }: { health: Health | null }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/80 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/75 backdrop-blur-md">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8" aria-label="Main">
         <a href="#top" className="flex items-center" aria-label="Trashform home">
-          <picture>
-            <source srcSet="/logo-wordmark-light.png" media="(prefers-color-scheme: dark)" />
-            <img src="/logo-wordmark.png" alt="Trashform" className="h-8 w-auto" />
-          </picture>
+          <img src="/logo-wordmark.png" alt="Trashform" className="logo-light h-8 w-auto" />
+          <img src="/logo-wordmark-light.png" alt="Trashform" className="logo-dark h-8 w-auto" />
         </a>
-        <div className="flex items-center gap-6">
-          <ul className="hidden items-center gap-6 text-sm text-ink-2 md:flex">
+        <div className="flex items-center gap-4 lg:gap-6">
+          <ul className="hidden items-center gap-5 text-sm text-ink-2 lg:flex">
             {links.map((l) => (
               <li key={l.href}>
                 <a href={l.href} className="transition hover:text-ink">{l.label}</a>
@@ -29,7 +31,7 @@ export function Nav({ health }: { health: Health | null }) {
             ))}
           </ul>
           <div
-            className="hidden items-center gap-3 rounded-full border border-line bg-card px-3 py-1 font-mono text-[11px] text-ink-3 sm:flex"
+            className="hidden items-center gap-3 rounded-full border border-line bg-card px-3 py-1 font-mono text-[11px] text-ink-3 md:flex"
             title="Server status"
           >
             {health ? (
@@ -41,6 +43,7 @@ export function Nav({ health }: { health: Health | null }) {
               <span className="flex items-center gap-1.5"><StatusDot on={false} />offline</span>
             )}
           </div>
+          <ThemeToggle />
           <a
             href="https://github.com/Marqlo-C/trashform-ai"
             className="text-ink-2 transition hover:text-ink"
@@ -52,6 +55,7 @@ export function Nav({ health }: { health: Health | null }) {
           </a>
         </div>
       </nav>
+      <ScrollProgress />
     </header>
   );
 }

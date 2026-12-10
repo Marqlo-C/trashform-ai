@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Nav } from './components/Nav';
 import { Hero } from './components/Hero';
+import { Problem } from './components/Problem';
 import { Results } from './components/Results';
+import { Chapter } from './components/Chapter';
+import { BinGuide } from './components/BinGuide';
+import { SortGame } from './components/SortGame';
 import { ImpactDashboard } from './components/ImpactDashboard';
 import { HowItWorks } from './components/HowItWorks';
 import { Footer } from './components/Footer';
+import { DotField } from './components/DotField';
+import { ripple } from './lib/ripple';
 import { api } from './lib/api';
 import type { Analytics, Health, PredictResult } from './lib/types';
 
@@ -27,17 +33,42 @@ export default function App() {
     setResult(r);
     setPreview(previewUrl);
     refreshAnalytics();
-    requestAnimationFrame(() => document.getElementById('result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    const card = document.getElementById('classify')?.getBoundingClientRect();
+    if (card) ripple(card.left + card.width / 2, card.top + card.height / 2, 1.4);
+    window.setTimeout(
+      () => document.getElementById('result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      350,
+    );
   };
 
   return (
     <>
+      <DotField />
       <Nav health={health} />
       <main>
         <Hero onResult={handleResult} />
-        {result && preview && <Results result={result} preview={preview} />}
-        <HowItWorks />
+        {result && preview && <Results key={preview} result={result} preview={preview} />}
+        <Problem />
+        <Chapter
+          id="guide"
+          n="02"
+          kicker="the guide"
+          title={<>No photo? <em className="italic text-forest">Look it up.</em></>}
+          aside="Forty-plus everyday items that trip people up, and where they actually go."
+        >
+          <BinGuide />
+        </Chapter>
+        <Chapter
+          id="play"
+          n="03"
+          kicker="test yourself"
+          title={<>Think you can <em className="italic text-forest">sort it?</em></>}
+          aside="Eight items, five bins. Use the number keys if you’re fast. Most people miss at least two."
+        >
+          <SortGame />
+        </Chapter>
         <ImpactDashboard analytics={analytics} onReset={() => api.resetAnalytics().then(refreshAnalytics)} />
+        <HowItWorks />
       </main>
       <Footer />
     </>

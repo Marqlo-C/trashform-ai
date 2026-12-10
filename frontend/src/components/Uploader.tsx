@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { api, ApiError } from '../lib/api';
 import type { PredictResult } from '../lib/types';
+import { Spotlight } from './Motion';
 
 const CITIES = ['Davis', 'San Francisco', 'Los Angeles', 'Seattle', 'Portland', 'Austin', 'Denver', 'New York'];
 const MAX_MB = 10;
@@ -46,7 +47,7 @@ export function Uploader({ onResult }: { onResult: (r: PredictResult, preview: s
   };
 
   return (
-    <div className="panel p-5 sm:p-6">
+    <Spotlight className="panel p-5 sm:p-6">
       <div className="mb-4 flex items-center justify-between">
         <span className="label">~/upload</span>
         <span className="font-mono text-[11px] text-ink-3">jpg · png · webp · ≤{MAX_MB}mb</span>
@@ -118,6 +119,6 @@ export function Uploader({ onResult }: { onResult: (r: PredictResult, preview: s
           {error}
         </p>
       )}
-    </div>
+    </Spotlight>
   );
 }
