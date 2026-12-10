@@ -28,7 +28,7 @@ fi
 needs_build() {
   [ ! -f frontend/dist/index.html ] && return 0
   # Rebuild when any frontend source is newer than the last build
-  [ -n "$(find frontend/src frontend/index.html frontend/public -newer frontend/dist/index.html -print -quit)" ]
+  [ -n "$(find frontend/src frontend/index.html frontend/public frontend/package-lock.json -newer frontend/dist/index.html -print -quit)" ]
 }
 
 if needs_build; then
@@ -39,7 +39,10 @@ if needs_build; then
   echo "Building the frontend..."
   (
     cd frontend
-    [ -d node_modules ] || npm ci --no-audit --no-fund
+    # Reinstall when dependencies changed since the last install
+    if [ ! -f node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+      npm ci --no-audit --no-fund
+    fi
     npm run build
   )
 fi
