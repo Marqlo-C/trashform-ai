@@ -1,4 +1,5 @@
 import type { Health } from '../lib/types';
+import type { ModelStatus } from '../lib/model';
 import { ThemeToggle } from './ThemeToggle';
 import { ScrollProgress } from './ScrollProgress';
 import { Wordmark } from './Logo';
@@ -15,7 +16,7 @@ function StatusDot({ on }: { on: boolean }) {
   return <span className={`inline-block h-1.5 w-1.5 rounded-full ${on ? 'bg-leaf' : 'bg-ink-3/50'}`} />;
 }
 
-export function Nav({ health }: { health: Health | null }) {
+export function Nav({ health, model }: { health: Health | null; model: ModelStatus }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/75 backdrop-blur-md">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8" aria-label="Main">
@@ -32,16 +33,15 @@ export function Nav({ health }: { health: Health | null }) {
           </ul>
           <div
             className="hidden items-center gap-3 rounded-full border border-line bg-card px-3 py-1 font-mono text-[11px] text-ink-3 md:flex"
-            title="Server status"
+            title="Status"
           >
-            {health ? (
-              <>
-                <span className="flex items-center gap-1.5"><StatusDot on={health.status === 'ok'} />api</span>
-                <span className="flex items-center gap-1.5"><StatusDot on={health.claude_enabled} />claude</span>
-              </>
-            ) : (
-              <span className="flex items-center gap-1.5"><StatusDot on={false} />offline</span>
-            )}
+            <span className="flex items-center gap-1.5" title={`Vision model: ${model}`}>
+              <StatusDot on={model === 'ready'} />
+              {model === 'loading' ? 'model…' : 'model'}
+            </span>
+            <span className="flex items-center gap-1.5" title={health?.claude_enabled ? 'Claude guidance on' : 'Offline guidance'}>
+              <StatusDot on={Boolean(health?.claude_enabled)} />claude
+            </span>
           </div>
           <ThemeToggle />
           <a

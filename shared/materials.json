@@ -1,0 +1,175 @@
+{
+  "_comment": "Single source of truth for the 10 model classes, in model output order. Carbon factors: EPA, Ellen MacArthur Foundation, Carbon Trust.",
+  "materials": [
+    {
+      "slug": "battery",
+      "modelClass": "battery_training_set",
+      "name": "Battery",
+      "category": "hazardous",
+      "refundPotential": "low",
+      "carbonPerKg": {
+        "saved": 6.2,
+        "landfill": 18.5
+      },
+      "typicalWeightKg": 0.05,
+      "sizeMultipliers": {
+        "small": 0.3,
+        "medium": 1.0,
+        "large": 3.0
+      }
+    },
+    {
+      "slug": "biological",
+      "modelClass": "biological_training_set",
+      "name": "Organic Waste",
+      "category": "compostable",
+      "refundPotential": "none",
+      "carbonPerKg": {
+        "saved": 0.5,
+        "landfill": 1.8
+      },
+      "typicalWeightKg": 0.2,
+      "sizeMultipliers": {
+        "small": 0.5,
+        "medium": 1.0,
+        "large": 2.5
+      }
+    },
+    {
+      "slug": "cardboard",
+      "modelClass": "cardboard_training_set",
+      "name": "Cardboard",
+      "category": "recyclable",
+      "refundPotential": "medium",
+      "carbonPerKg": {
+        "saved": 1.1,
+        "landfill": 0.3
+      },
+      "typicalWeightKg": 0.15,
+      "sizeMultipliers": {
+        "small": 0.3,
+        "medium": 1.0,
+        "large": 4.0
+      }
+    },
+    {
+      "slug": "clothes",
+      "modelClass": "clothes_training_set",
+      "name": "Textiles",
+      "category": "donation",
+      "refundPotential": "low",
+      "carbonPerKg": {
+        "saved": 3.6,
+        "landfill": 2.1
+      },
+      "typicalWeightKg": 0.4,
+      "sizeMultipliers": {
+        "small": 0.4,
+        "medium": 1.0,
+        "large": 2.2
+      }
+    },
+    {
+      "slug": "glass",
+      "modelClass": "glass_training_set",
+      "name": "Glass",
+      "category": "recyclable",
+      "refundPotential": "high",
+      "carbonPerKg": {
+        "saved": 0.31,
+        "landfill": 0.02
+      },
+      "typicalWeightKg": 0.35,
+      "sizeMultipliers": {
+        "small": 0.3,
+        "medium": 1.0,
+        "large": 2.8
+      }
+    },
+    {
+      "slug": "metal",
+      "modelClass": "metal_training_set",
+      "name": "Metal",
+      "category": "recyclable",
+      "refundPotential": "high",
+      "carbonPerKg": {
+        "saved": 1.47,
+        "landfill": 0.12
+      },
+      "typicalWeightKg": 0.015,
+      "sizeMultipliers": {
+        "small": 0.2,
+        "medium": 1.0,
+        "large": 5.0
+      }
+    },
+    {
+      "slug": "paper",
+      "modelClass": "paper_training_set",
+      "name": "Paper",
+      "category": "recyclable",
+      "refundPotential": "low",
+      "carbonPerKg": {
+        "saved": 1.38,
+        "landfill": 0.98
+      },
+      "typicalWeightKg": 0.08,
+      "sizeMultipliers": {
+        "small": 0.3,
+        "medium": 1.0,
+        "large": 3.0
+      }
+    },
+    {
+      "slug": "plastic",
+      "modelClass": "plastic_training_set",
+      "name": "Plastic",
+      "category": "recyclable",
+      "refundPotential": "medium",
+      "carbonPerKg": {
+        "saved": 1.76,
+        "landfill": 3.14
+      },
+      "typicalWeightKg": 0.03,
+      "sizeMultipliers": {
+        "small": 0.2,
+        "medium": 1.0,
+        "large": 4.0
+      }
+    },
+    {
+      "slug": "shoes",
+      "modelClass": "shoes_training_set",
+      "name": "Footwear",
+      "category": "donation",
+      "refundPotential": "none",
+      "carbonPerKg": {
+        "saved": 2.8,
+        "landfill": 1.2
+      },
+      "typicalWeightKg": 0.6,
+      "sizeMultipliers": {
+        "small": 0.6,
+        "medium": 1.0,
+        "large": 1.8
+      }
+    },
+    {
+      "slug": "trash",
+      "modelClass": "trash_training_set",
+      "name": "General Waste",
+      "category": "landfill",
+      "refundPotential": "none",
+      "carbonPerKg": {
+        "saved": 0.0,
+        "landfill": 0.67
+      },
+      "typicalWeightKg": 0.1,
+      "sizeMultipliers": {
+        "small": 0.3,
+        "medium": 1.0,
+        "large": 3.0
+      }
+    }
+  ]
+}

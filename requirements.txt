@@ -1,7 +1,2 @@
-# Runtime dependencies for the web app
-flask>=3.0
-numpy>=1.23
-pillow>=10.0
-requests>=2.31
+# Installed by Vercel for the Python functions in api/ (keep this small)
 anthropic>=0.40
-tensorflow>=2.13

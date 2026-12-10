@@ -1,22 +1,33 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Uploader } from './Uploader';
+import { api, ApiError } from '../lib/api';
+
+vi.mock('../lib/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/api')>();
+  return { ...actual, api: { ...actual.api, predict: vi.fn() } };
+});
 
 const result = {
-  material: { slug: 'glass', name: 'Glass', icon: '🍷', category: 'recyclable', refund_potential: 'high' },
+  material: { slug: 'glass', name: 'Glass', icon: '', category: 'recyclable', refund_potential: 'high' },
   confidence: 0.93,
   alternatives: [],
   impact: {},
   guidance: {},
   centers: [],
-  location: {},
+  location: null,
 };
+
+const predict = vi.mocked(api.predict);
 
 beforeAll(() => {
   URL.createObjectURL = vi.fn(() => 'blob:preview');
   URL.revokeObjectURL = vi.fn();
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  predict.mockReset();
+});
 
 function pickFile(file: File) {
   const input = document.querySelector('input[type="file"]') as HTMLInputElement;
@@ -30,42 +41,36 @@ it('rejects files that are not images', () => {
   expect(screen.getByRole('button', { name: /identify item/i })).toBeDisabled();
 });
 
-it('uploads the image with the chosen city and reports the result', async () => {
-  const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-    new Response(JSON.stringify(result), { status: 200, headers: { 'Content-Type': 'application/json' } }),
-  );
+it('analyzes the image with the typed city and reports the result', async () => {
+  predict.mockResolvedValue(result as never);
   const onResult = vi.fn();
   render(<Uploader onResult={onResult} />);
 
-  pickFile(new File(['png'], 'bottle.png', { type: 'image/png' }));
+  const file = new File(['png'], 'bottle.png', { type: 'image/png' });
+  pickFile(file);
   fireEvent.change(screen.getByPlaceholderText(/city/i), { target: { value: 'Seattle' } });
   fireEvent.click(screen.getByRole('button', { name: /identify item/i }));
 
   await waitFor(() => expect(onResult).toHaveBeenCalledWith(result, 'blob:preview'));
-  const [url, init] = fetchMock.mock.calls[0];
-  expect(url).toBe('/api/predict');
-  expect((init!.body as FormData).get('location')).toBe('Seattle');
+  expect(predict).toHaveBeenCalledWith(file, { city: 'Seattle' });
 });
 
-it('shows the server error message', async () => {
-  vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-    new Response(JSON.stringify({ error: 'File is not a readable image' }), { status: 400 }),
-  );
+it('shows the error message when analysis fails', async () => {
+  predict.mockRejectedValue(new ApiError('That file couldn’t be read as an image. Try a JPG or PNG.', 400));
   render(<Uploader onResult={vi.fn()} />);
   pickFile(new File(['x'], 'broken.png', { type: 'image/png' }));
   fireEvent.click(screen.getByRole('button', { name: /identify item/i }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('File is not a readable image');
+  expect(await screen.findByRole('alert')).toHaveTextContent('couldn’t be read as an image');
 });
 
-it('sends browser coordinates when the user allows location', async () => {
+it('passes browser coordinates when the user allows location', async () => {
+  predict.mockResolvedValue(result as never);
   const getCurrentPosition = vi.fn((ok: PositionCallback) =>
     ok({ coords: { latitude: 38.54491, longitude: -121.74052 } } as GeolocationPosition),
   );
   Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition }, configurable: true });
-  const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) =>
-    String(url).includes('bigdatacloud')
-      ? new Response(JSON.stringify({ city: 'Davis', principalSubdivision: 'California' }))
-      : new Response(JSON.stringify(result), { status: 200 }),
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    new Response(JSON.stringify({ city: 'Davis', principalSubdivision: 'California' })),
   );
   render(<Uploader onResult={vi.fn()} />);
   fireEvent.click(screen.getByRole('button', { name: /use my location/i }));
@@ -73,9 +78,7 @@ it('sends browser coordinates when the user allows location', async () => {
 
   pickFile(new File(['png'], 'can.png', { type: 'image/png' }));
   fireEvent.click(screen.getByRole('button', { name: /identify item/i }));
-  await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => u === '/api/predict')).toBe(true));
-  const body = fetchMock.mock.calls.find(([u]) => u === '/api/predict')![1]!.body as FormData;
-  expect(body.get('location')).toBe('Davis');
-  expect(body.get('region')).toBe('California');
-  expect(body.get('lat')).toBe('38.545'); // rounded to ~100 m before leaving the browser
+  await waitFor(() => expect(predict).toHaveBeenCalled());
+  // Rounded to ~100 m before it leaves the browser
+  expect(predict.mock.calls[0][1]).toEqual({ city: 'Davis', region: 'California', lat: 38.545, lng: -121.741 });
 });

@@ -12,10 +12,24 @@ import { Footer } from './components/Footer';
 import { DotField } from './components/DotField';
 import { ripple } from './lib/ripple';
 import { api } from './lib/api';
+import { loadModel, modelStatus, onModelStatus, type ModelStatus } from './lib/model';
 import type { Analytics, FeedbackSummary, Health, PredictResult } from './lib/types';
 
 export default function App() {
   const [health, setHealth] = useState<Health | null>(null);
+  const [model, setModel] = useState<ModelStatus>(modelStatus);
+
+  // Fetch the model in the background once the page is idle, so the first photo is instant.
+  useEffect(() => {
+    const off = onModelStatus(setModel);
+    const start = () => { loadModel().catch(() => {}); };
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    const handle = idle ? idle(start) : window.setTimeout(start, 1200);
+    return () => {
+      off();
+      if (!idle) window.clearTimeout(handle);
+    };
+  }, []);
   const [result, setResult] = useState<PredictResult | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
@@ -46,7 +60,7 @@ export default function App() {
   return (
     <>
       <DotField />
-      <Nav health={health} />
+      <Nav health={health} model={model} />
       <main>
         <Hero onResult={handleResult} />
         {result && preview && <Results key={preview} result={result} preview={preview} onFeedback={refreshAnalytics} />}

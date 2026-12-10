@@ -40,9 +40,8 @@ export interface Center {
 export interface Location {
   city: string;
   region: string;
-  country: string;
-  lat: number;
-  lng: number;
+  lat: number | null;
+  lng: number | null;
   label: string;
 }
 
@@ -53,12 +52,12 @@ export interface PredictResult {
   impact: Impact;
   guidance: Guidance;
   centers: Center[];
-  location: Location;
+  location: Location | null;
 }
 
 export interface Health {
-  status: string;
-  model_loaded: boolean;
+  /** Whether the Python API answered */
+  api: boolean;
   claude_enabled: boolean;
 }
 

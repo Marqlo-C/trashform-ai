@@ -4,18 +4,18 @@ import { Reveal, Spotlight } from './Motion';
 const steps = [
   {
     title: 'Photograph it',
-    body: 'Upload or snap a photo. Images are processed in memory on the server and never stored.',
-    tag: 'react · flask',
+    body: 'Upload, paste, or point your camera. Photos never leave your device.',
+    tag: 'react · webrtc',
   },
   {
     title: 'Classify the material',
-    body: 'A MobileNetV2 network, fine-tuned on 10 waste categories, predicts what it’s made of.',
-    tag: 'tensorflow',
+    body: 'A MobileNetV2 network, fine-tuned on 10 waste categories, runs right in your browser.',
+    tag: 'tensorflow.js',
   },
   {
     title: 'Get local guidance',
-    body: 'Claude suggests nearby drop-off points and practical, material-specific tips.',
-    tag: 'claude api',
+    body: 'A Python serverless function asks Claude for nearby drop-offs and practical tips.',
+    tag: 'python · claude',
   },
   {
     title: 'See the difference',

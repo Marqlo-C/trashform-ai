@@ -115,8 +115,13 @@ export function Results({ result, preview, onFeedback }: { result: PredictResult
             <Reveal delay={360}>
               <div className="mb-3 flex items-baseline justify-between">
                 <h3 className="font-serif text-2xl">Where to take it</h3>
-                <span className="font-mono text-[11px] text-ink-3">near {location.label}</span>
+                {location && <span className="font-mono text-[11px] text-ink-3">near {location.label}</span>}
               </div>
+              {centers.length === 0 && (
+                <p className="rounded-lg border border-dashed border-line p-4 text-sm text-ink-2">
+                  Share your location or type a city above to see drop-off spots near you.
+                </p>
+              )}
               <ul className="grid gap-3 sm:grid-cols-2">
                 {centers.map((c) => (
                   <li key={c.name + c.address} className="rounded-lg border border-line bg-paper/60 p-4">

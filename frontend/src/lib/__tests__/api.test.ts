@@ -1,0 +1,44 @@
+import { api } from '../api';
+import * as model from '../model';
+import { MATERIALS } from '../materials';
+
+vi.mock('../model', () => ({ classifyPixels: vi.fn() }));
+
+const probs = MATERIALS.map((m) => (m.slug === 'glass' ? 0.8 : m.slug === 'metal' ? 0.15 : 0.05 / 8));
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.mocked(model.classifyPixels).mockResolvedValue(probs);
+  globalThis.createImageBitmap = vi.fn(async () => ({ width: 400, height: 300, close: vi.fn() })) as never;
+});
+
+afterEach(() => vi.restoreAllMocks());
+
+const file = () => new File(['x'], 'jar.jpg', { type: 'image/jpeg' });
+
+it('classifies in the browser and merges in advice from the API', async () => {
+  const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({
+    guidance: { tip: 't', action: 'a', best_practice: 'b', source: 'claude' },
+    centers: [{ name: 'Recology' }],
+    location: { label: 'Davis, California' },
+  })));
+  const r = await api.predict(file(), { city: 'Davis' });
+  expect(r.material.slug).toBe('glass');
+  expect(r.alternatives.map((a) => a.slug)).toEqual(['glass', 'metal', expect.any(String)]);
+  expect(r.impact.estimated_size).toBe('medium');
+  expect(r.guidance.source).toBe('claude');
+  expect(JSON.parse(fetchMock.mock.calls[0][1]!.body as string)).toEqual({ material: 'glass', city: 'Davis' });
+  expect((await api.analytics()).summary.total_items).toBe(1);
+});
+
+it('falls back to built-in tips when the API is down', async () => {
+  vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('offline'));
+  const r = await api.predict(file(), { city: 'Davis', region: 'California' });
+  expect(r.guidance.source).toBe('fallback');
+  expect(r.location?.label).toBe('Davis, California');
+});
+
+it('reports a readable error for files that are not images', async () => {
+  globalThis.createImageBitmap = vi.fn(async () => { throw new Error('decode'); }) as never;
+  await expect(api.predict(file())).rejects.toThrow(/couldn’t be read/);
+});

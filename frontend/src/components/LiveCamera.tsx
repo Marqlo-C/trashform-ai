@@ -5,9 +5,8 @@ import type { ClassifyResult } from '../lib/types';
 import { MATERIAL_ICONS } from '../lib/materialIcons';
 import { ItemIcon } from './ItemIcon';
 
-const INTERVAL_MS = 650; // time between frames sent for classification
-const FRAME_WIDTH = 320; // frames are downscaled before upload: fast, and the model only needs 224px
-const LOCK_AFTER = 3; // same answer this many times in a row = "locked on"
+const INTERVAL_MS = 300; // the model runs on-device, so we can check ~3 frames a second
+const LOCK_AFTER = 4; // same answer this many times in a row = "locked on"
 
 type Status = 'starting' | 'live' | 'denied' | 'unsupported' | 'error';
 
@@ -66,21 +65,18 @@ export function LiveCamera({ onCapture, busy }: { onCapture: (file: File) => voi
     if (status !== 'live' || busy) return;
     let stopped = false;
     let timer = 0;
-    const controller = new AbortController();
 
     const loop = async () => {
       const video = videoRef.current;
       if (stopped || !video || !video.videoWidth) return;
       const started = performance.now();
       try {
-        const blob = await grab(video, FRAME_WIDTH, 0.7);
-        if (blob && !stopped) {
-          const r = await api.classify(blob, controller.signal);
-          if (stopped) return;
-          setReading(r);
-          setSteady((n) => (r.material.slug === lastSlug.current ? n + 1 : 1));
-          lastSlug.current = r.material.slug;
-        }
+        // Pixels go straight from the video element to the model: no upload, no JPEG round-trip.
+        const r = await api.classify(video);
+        if (stopped) return;
+        setReading(r);
+        setSteady((n) => (r.material.slug === lastSlug.current ? n + 1 : 1));
+        lastSlug.current = r.material.slug;
       } catch {
         /* a dropped frame is fine; try again next tick */
       }
@@ -89,7 +85,6 @@ export function LiveCamera({ onCapture, busy }: { onCapture: (file: File) => voi
     loop();
     return () => {
       stopped = true;
-      controller.abort();
       clearTimeout(timer);
     };
   }, [status, busy]);
@@ -142,7 +137,7 @@ export function LiveCamera({ onCapture, busy }: { onCapture: (file: File) => voi
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-70" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
         </span>
-        {status === 'starting' ? 'starting camera…' : 'live'}
+        {status === 'starting' ? 'starting camera…' : reading ? 'live' : 'loading model…'}
       </div>
       {reading && (
         <div key={reading.material.slug} className="pop absolute bottom-3 left-3 right-3 flex items-center justify-between gap-3 rounded-xl bg-black/60 px-4 py-2.5 text-white backdrop-blur">

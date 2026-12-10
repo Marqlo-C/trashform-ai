@@ -1,5 +1,8 @@
-# Extra dependencies for training and evaluation
--r ../requirements.txt
+# Training, evaluation and export (not needed to run or deploy the app)
+tensorflow>=2.13
+numpy>=1.23
+pillow>=10.0
+h5py>=3.9
 matplotlib>=3.7
 seaborn>=0.12
 scikit-learn>=1.3

@@ -1,0 +1,9 @@
+# Not needed to build or run the deployed site
+models/
+ml/
+docs/
+data/
+backend/tests/
+.github/
+**/__pycache__/
+frontend/node_modules/

@@ -1,0 +1,45 @@
+{
+  "_comment": "Offline guidance used when Claude is unavailable, keyed by material slug.",
+  "generic": {
+    "tip": "Every correctly sorted item keeps recycling streams clean and valuable.",
+    "action": "Check your local rules for how to dispose of this item.",
+    "best_practice": "When in doubt, ask your local waste management facility."
+  },
+  "byMaterial": {
+    "battery": {
+      "tip": "Batteries contain toxic metals that can leach into groundwater from landfills.",
+      "action": "Never put batteries in household trash; take them to a battery drop-off point.",
+      "best_practice": "Tape the terminals of lithium batteries before drop-off to prevent fires."
+    },
+    "plastic": {
+      "tip": "Most plastic items can be recycled, but food residue can spoil a whole batch.",
+      "action": "Rinse containers and check the resin number before recycling.",
+      "best_practice": "Numbers 1 (PET) and 2 (HDPE) are the most widely accepted."
+    },
+    "cardboard": {
+      "tip": "Cardboard fibers can be recycled five to seven times before they get too short to use.",
+      "action": "Flatten boxes and remove plastic tape and packing material.",
+      "best_practice": "Keep it dry: wet or greasy cardboard (like pizza boxes) belongs in compost."
+    },
+    "paper": {
+      "tip": "Recycling a ton of paper saves roughly 17 trees and 26,000 liters of water.",
+      "action": "Remove plastic windows, spiral bindings and food-stained sheets.",
+      "best_practice": "Shredded paper often jams sorting machines; bag it or compost it."
+    },
+    "metal": {
+      "tip": "Recycled aluminum uses about 95% less energy than making it from ore.",
+      "action": "Rinse cans; there is no need to crush them, sorting machines prefer them whole.",
+      "best_practice": "Aluminum foil and trays are recyclable too if clean and balled up."
+    },
+    "clothes": {
+      "tip": "Most discarded textiles could be reused or recycled, but end up in landfill.",
+      "action": "Wash items and donate anything still wearable.",
+      "best_practice": "Worn-out fabric can go to textile recycling bins, even with holes."
+    },
+    "glass": {
+      "tip": "Glass can be recycled endlessly without losing quality.",
+      "action": "Remove lids and rinse containers before recycling.",
+      "best_practice": "Separate by color where your program asks for it."
+    }
+  }
+}
