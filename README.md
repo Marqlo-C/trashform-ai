@@ -14,7 +14,9 @@
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/TensorFlow-MobileNetV2-FF6F00?logo=tensorflow&logoColor=white" alt="TensorFlow">
   <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black" alt="React">
+  <img src="https://img.shields.io/badge/TensorFlow.js-in--browser-FF6F00?logo=tensorflow&logoColor=white" alt="TensorFlow.js">
   <img src="https://img.shields.io/badge/Claude-API-D97757?logo=anthropic&logoColor=white" alt="Claude API">
+  <img src="https://img.shields.io/badge/Vercel-serverless_Python-000000?logo=vercel&logoColor=white" alt="Vercel">
 </p>
 
 <p align="center">
@@ -23,7 +25,7 @@
 
 ## Run it
 
-You need Python 3.10+ and Node.js 18+.
+**Live demo:** _add your Vercel URL here after deploying_ · You need Node.js 18+ and Python 3.10+ to run it locally.
 
 ```bash
 git clone https://github.com/Marqlo-C/trashform-ai.git
@@ -31,11 +33,21 @@ cd trashform-ai
 ./start.sh
 ```
 
-Open **http://localhost:9000**. The first run sets up a virtual environment, installs dependencies and builds the frontend, so give it a few minutes. It also asks for an [Anthropic API key](https://console.anthropic.com/); press Enter to skip it, and everything except drop-off lookups and AI tips still works.
+Open **http://localhost:9000**. The first run builds the frontend, which takes about a minute. To turn on Claude's drop-off lookups and tips, copy `.env.example` to `.env` and add an [Anthropic API key](https://console.anthropic.com/); without one, everything else works and tips come from built-in guidance.
+
+### Deploy your own
+
+The repo is set up for [Vercel](https://vercel.com) as-is: the frontend deploys as a static site and `api/*.py` as Python serverless functions.
+
+1. On vercel.com, **Add New → Project** and import this repository. Leave the settings alone; `vercel.json` configures the build.
+2. Under **Settings → Environment Variables**, add `CLAUDE_API_KEY` (optional).
+3. Deploy. Every push to `main` redeploys.
+
+Set a monthly spend limit in the Anthropic Console too: the API's rate limits are per serverless instance, so they stop runaway clients but aren't a hard cap.
 
 ## What you can do
 
-**Identify an item.** Drop, paste (⌘V) or pick a photo, or switch to **live cam**: the label updates a few times a second, the brackets lock on when the answer holds steady, and the shutter button runs the full analysis.
+**Identify an item.** Drop, paste (⌘V) or pick a photo, or switch to **live cam**: the label updates about three times a second, the brackets lock on when the answer holds steady, and the shutter button runs the full analysis. The model runs **in your browser**, so photos never leave your device.
 
 <p align="center">
   <img src="docs/screenshots/result.jpg" alt="Result for a cardboard box: recyclable, impact estimates, guidance and drop-off locations" width="900">
@@ -60,55 +72,59 @@ Allow location when asked (or type a city) to get drop-offs near you. Each resul
 
 **Test yourself.** A sorting game: 8 items, 5 bins, number keys 1–5 to answer, with streaks and a saved best score.
 
-**Track your impact.** Running totals, a breakdown by material, achievements, and how accurate the model has been on your items.
+**Track your impact.** Running totals, a breakdown by material, achievements, and how accurate the model has been on your items. Your history is stored in your browser, so each visitor sees only their own.
 
 Theme follows your system by default; switch between System, Light and Dark in the top bar.
 
 ## Configuration
 
-Copy `.env.example` to `.env`. Every setting is optional.
+All optional. Use `.env` locally, or Vercel's environment variables when deployed.
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `CLAUDE_API_KEY` | none | Turns on drop-off lookups and AI tips |
+| `CLAUDE_API_KEY` | none | Turns on Claude drop-off lookups and tips |
 | `CLAUDE_MODEL` | `claude-sonnet-5-5` | Claude model to use |
-| `PORT`, `HOST` | `9000`, `127.0.0.1` | Where the server listens |
-| `MAX_UPLOAD_MB` | `10` | Largest accepted upload |
-| `IP_GEOLOCATION` | `0` | `1` guesses the city from the server's public IP when the browser shares no location and no city is typed. Only useful when running locally; otherwise the default is Davis, CA |
-
-## API
-
-The web app is a client of a small JSON API, which you can call directly:
-
-```bash
-curl -F image=@bottle.jpg -F location=Seattle http://localhost:9000/api/predict
-```
-
-| Method | Route | Purpose |
-| --- | --- | --- |
-| `POST` | `/api/predict` | Full analysis: material, impact, guidance, drop-offs. Records the item in your stats. |
-| `POST` | `/api/classify` | Material only, used by the live camera. Records nothing, calls no external service. |
-| `GET` | `/api/centers/<material>?city=` | Drop-off locations for a material |
-| `GET` | `/api/materials` | The 10 materials and their categories |
-| `POST` / `GET` | `/api/feedback` | Submit `{"predicted", "actual", "confidence"}` / get accuracy and common mix-ups |
-| `GET` / `DELETE` | `/api/analytics` | Your stats / clear stats and feedback |
-| `GET` | `/api/health` | Server, model and Claude status |
-
-Errors always come back as JSON: `{"error": "...", "status": 400}`.
+| `RATE_LIMIT_PER_10_MIN` | `20` | Claude calls per visitor per 10 minutes, per instance; beyond that, built-in tips |
+| `PORT` | `9000` | Local server port |
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    UI[React app] -- photo --> API[Flask API]
-    API --> CV[MobileNetV2<br/>material classifier]
-    API --> IM[Impact model<br/>EPA / Carbon Trust factors]
-    API --> CL[Claude API<br/>drop-offs + tips]
-    API --> ST[(Local JSON<br/>stats + feedback)]
-    API -- result --> UI
+    subgraph Browser
+      UI[React app] --> CV[MobileNetV2<br/>TensorFlow.js]
+      UI --> IM[Impact model]
+      UI --> ST[(localStorage<br/>stats + feedback)]
+    end
+    subgraph Vercel
+      FN[Python function<br/>/api/advise] --> CL[Claude API]
+    end
+    UI -- material + city --> FN
+    FN -- tips + drop-offs --> UI
 ```
 
-A MobileNetV2 network, fine-tuned with transfer learning on 10 waste categories, does the classification. Claude handles the open-ended parts: finding real drop-off locations and writing material-specific advice.
+- **Classification happens on-device.** A MobileNetV2 network, fine-tuned with transfer learning on 10 waste categories, is exported to TensorFlow.js (3 MB after 8-bit quantization) and runs in the browser. No photo is ever uploaded, and the live camera is fast because there's no network round-trip.
+- **Python serves the open-ended part.** One serverless function sends the material and city to Claude in a single call and returns tips plus up to three nearby drop-offs. It caches repeat questions, rate-limits each client, caps everything it passes along, and falls back to built-in guidance on any failure.
+- **One source of truth.** The 10 materials, their carbon factors and the offline tips live in `shared/`, read by both the TypeScript and the Python code.
+
+Why it's built this way, and what it replaced: [docs/decisions](docs/decisions/0001-browser-inference-and-serverless-api.md).
+
+### API
+
+The deployed site exposes two endpoints:
+
+```bash
+curl -X POST https://<your-app>.vercel.app/api/advise \
+  -H 'Content-Type: application/json' \
+  -d '{"material": "battery", "city": "Seattle"}'
+```
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/advise` | `{"material", "city"?, "region"?, "lat"?, "lng"?}` → `guidance`, `centers`, `location` |
+| `GET` | `/api/health` | Whether Claude is configured |
+
+`material` is one of `battery`, `biological`, `cardboard`, `clothes`, `glass`, `metal`, `paper`, `plastic`, `shoes`, `trash`. Errors come back as JSON: `{"error": "...", "status": 400}`.
 
 ## Caveats
 
@@ -116,7 +132,8 @@ A MobileNetV2 network, fine-tuned with transfer learning on 10 waste categories,
 - **Drop-off locations come from Claude** and can be out of date or wrong. Call ahead.
 - **Local rules vary.** The guide and verdicts follow typical US curbside programs; your city may differ.
 - **Location.** With your permission, the browser shares your position, rounded to about 100 m. It's turned into a city name by [BigDataCloud](https://www.bigdatacloud.com/)'s free reverse geocoder and used only to find drop-offs. Decline and you can type a city instead.
-- **Privacy.** Photos and camera frames are processed in memory and never saved. Feedback stores labels only. Stats, which include the city of each item, live in `data/` on your machine.
+- **Privacy.** Photos and camera frames never leave your device. The API receives only the material name and your city or rounded coordinates, and stores nothing. Stats and feedback stay in your browser.
+- **First load.** The model and TensorFlow.js (about 3.3 MB compressed) download once in the background and are then cached.
 
 ## Contributing
 
