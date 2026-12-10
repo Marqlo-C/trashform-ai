@@ -46,6 +46,15 @@ export interface Location {
 }
 
 export interface PredictResult {
+  /** How much to trust the top answer (see lib/confidence.ts) */
+  certainty: 'confident' | 'unsure' | 'unknown';
+  /** What the model said, before any correction */
+  predicted: string;
+  /** True once the user picked the material themselves */
+  confirmed: boolean;
+  /** Kept so a correction can rebuild the result without re-running the model */
+  imageSize?: { width: number; height: number };
+  place?: Place;
   material: Material;
   confidence: number;
   alternatives: { slug: string; name: string; confidence: number }[];
@@ -100,6 +109,8 @@ export interface Analytics {
 export interface ClassifyResult {
   material: Material;
   confidence: number;
+  /** 0-1 visual detail in the frame; near 0 means a blank or covered view */
+  detail?: number;
   alternatives: { slug: string; name: string; confidence: number }[];
 }
 
@@ -108,4 +119,11 @@ export interface FeedbackSummary {
   correct: number;
   accuracy: number | null;
   confusions: { predicted: string; actual: string; count: number }[];
+}
+
+export interface Place {
+  city?: string;
+  region?: string;
+  lat?: number;
+  lng?: number;
 }

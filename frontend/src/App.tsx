@@ -63,7 +63,16 @@ export default function App() {
       <Nav health={health} model={model} />
       <main>
         <Hero onResult={handleResult} />
-        {result && preview && <Results key={preview} result={result} preview={preview} onFeedback={refreshAnalytics} />}
+        {result && preview && <Results
+            key={preview}
+            result={result}
+            preview={preview}
+            onFeedback={refreshAnalytics}
+            onConfirm={async (slug) => {
+              setResult(await api.confirm(result, slug));
+              refreshAnalytics();
+            }}
+          />}
         <Problem />
         <Chapter
           id="guide"

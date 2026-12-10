@@ -2,6 +2,7 @@ import { CATEGORY_INFO, mass, number, percent } from '../lib/format';
 import type { PredictResult } from '../lib/types';
 import { CountUp, Reveal } from './Motion';
 import { FeedbackPrompt } from './FeedbackPrompt';
+import { UncertainBanner } from './UncertainBanner';
 import { ItemIcon } from './ItemIcon';
 import { MATERIAL_ICONS } from '../lib/materialIcons';
 
@@ -23,7 +24,9 @@ function SourceTag({ source }: { source: 'claude' | 'fallback' }) {
   );
 }
 
-export function Results({ result, preview, onFeedback }: { result: PredictResult; preview: string; onFeedback: () => void }) {
+export function Results({
+  result, preview, onFeedback, onConfirm,
+}: { result: PredictResult; preview: string; onFeedback: () => void; onConfirm: (slug: string) => Promise<void> }) {
   const { material, confidence, alternatives, impact, guidance, centers, location } = result;
   const category = CATEGORY_INFO[material.category];
 
@@ -31,6 +34,7 @@ export function Results({ result, preview, onFeedback }: { result: PredictResult
     <section id="result" className="scroll-mt-20 border-y border-line bg-card/50">
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
         <p className="label mb-8">~/result</p>
+        {result.certainty !== 'confident' && <UncertainBanner result={result} onPick={onConfirm} />}
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           {/* Identification */}
@@ -39,7 +43,9 @@ export function Results({ result, preview, onFeedback }: { result: PredictResult
             <div className="p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="label !text-[10px]">identified as</p>
+                  <p className="label !text-[10px]">
+                    {result.confirmed ? 'you said' : result.certainty === 'confident' ? 'identified as' : 'best guess'}
+                  </p>
                   <h2 className="mt-2 flex items-center gap-3 font-serif text-4xl">
                     <ItemIcon name={material.name} icon={MATERIAL_ICONS[material.slug]} tone="bg-leaf/15 text-forest" />
                     {material.name}
@@ -70,15 +76,19 @@ export function Results({ result, preview, onFeedback }: { result: PredictResult
                   </ul>
                 )}
               </div>
-              <FeedbackPrompt predicted={material} confidence={confidence} onSent={onFeedback} />
+              {result.certainty === 'confident' && !result.confirmed && (
+                <FeedbackPrompt predicted={material} confidence={confidence} onSent={onFeedback} />
+              )}
             </div>
           </Reveal>
 
-          <div className="space-y-8">
+          <div className={`space-y-8 transition-opacity ${result.certainty === 'unknown' ? 'opacity-60' : ''}`}>
             {/* Impact */}
             <Reveal delay={120}>
               <div className="mb-3 flex items-baseline justify-between">
-                <h3 className="font-serif text-2xl">Your impact</h3>
+                <h3 className="font-serif text-2xl">
+                  {result.certainty === 'confident' ? 'Your impact' : `If it’s ${material.name.toLowerCase()}`}
+                </h3>
                 <span className="font-mono text-[11px] text-ink-3">
                   est. {impact.estimated_size} · {mass(impact.estimated_weight_kg)}
                 </span>

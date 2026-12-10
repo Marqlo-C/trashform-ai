@@ -64,6 +64,8 @@ Allow location when asked (or type a city) to get drop-offs near you. Each resul
 | **Where to take it** | Nearby drop-off spots for your city, linked to Google Maps |
 | **Did we get it right?** | Your answer feeds a model report card with real-world accuracy |
 
+When the model isn't sure, it says so instead of guessing: below 90% confidence, or when two materials are close, it asks you to pick from its top three, and a nearly blank frame is reported as "doesn't look like something I know". Your pick updates the result and is logged as feedback. In live mode the viewfinder only locks on to confident answers.
+
 **Look it up without a photo.** A searchable guide of 73 everyday items, filterable by bin. It forgives typos (`pzza` finds pizza box), and each item shows the common mistake people make with it. Below it, six recycling myths flip over to show the facts.
 
 <p align="center">
@@ -128,6 +130,7 @@ curl -X POST https://<your-app>.vercel.app/api/advise \
 
 ## Caveats
 
+- **The model has blind spots.** It was trained on the [Kaggle Garbage Dataset](https://www.kaggle.com/datasets/sumn2u/garbage-classification-v2) (10 classes) and scores over 90% on held-out images from it, but it has no "not waste" class: it must pick one of the 10 for anything it sees. Faces, hands and furniture can come back as a confident-looking cardboard or textiles. The not-sure checks catch blank frames and split decisions, not every confident mistake. Retraining with an "other" class and color augmentation would address this.
 - **Estimates, not measurements.** Impact numbers use published per-kilogram factors and a rough size guess from the photo.
 - **Drop-off locations come from Claude** and can be out of date or wrong. Call ahead.
 - **Local rules vary.** The guide and verdicts follow typical US curbside programs; your city may differ.

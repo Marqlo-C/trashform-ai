@@ -4,6 +4,7 @@ import { percent } from '../lib/format';
 import type { ClassifyResult } from '../lib/types';
 import { MATERIAL_ICONS } from '../lib/materialIcons';
 import { ItemIcon } from './ItemIcon';
+import { assess } from '../lib/confidence';
 
 const INTERVAL_MS = 300; // the model runs on-device, so we can check ~3 frames a second
 const LOCK_AFTER = 4; // same answer this many times in a row = "locked on"
@@ -74,9 +75,11 @@ export function LiveCamera({ onCapture, busy }: { onCapture: (file: File) => voi
         // Pixels go straight from the video element to the model: no upload, no JPEG round-trip.
         const r = await api.classify(video);
         if (stopped) return;
+        const sure = assess(r) === 'confident';
         setReading(r);
-        setSteady((n) => (r.material.slug === lastSlug.current ? n + 1 : 1));
-        lastSlug.current = r.material.slug;
+        // Only a confident, repeated answer counts toward locking on.
+        setSteady((n) => (sure && r.material.slug === lastSlug.current ? n + 1 : sure ? 1 : 0));
+        lastSlug.current = sure ? r.material.slug : null;
       } catch {
         /* a dropped frame is fine; try again next tick */
       }
@@ -139,16 +142,28 @@ export function LiveCamera({ onCapture, busy }: { onCapture: (file: File) => voi
         </span>
         {status === 'starting' ? 'starting camera…' : reading ? 'live' : 'loading model…'}
       </div>
-      {reading && (
-        <div key={reading.material.slug} className="pop absolute bottom-3 left-3 right-3 flex items-center justify-between gap-3 rounded-xl bg-black/60 px-4 py-2.5 text-white backdrop-blur">
-          <span className="flex items-center gap-2 text-lg">
-            <ItemIcon name={reading.material.name} icon={MATERIAL_ICONS[reading.material.slug]} tone="bg-white/15 text-white" />
-            <span className="font-serif">{reading.material.name}</span>
-            {locked && <span className="rounded-full bg-[rgb(var(--leaf))] px-2 py-0.5 font-mono text-[10px] text-black">locked</span>}
-          </span>
-          <span className="font-mono text-xs tabular-nums text-white/80">{percent(reading.confidence)}</span>
-        </div>
-      )}
+      {reading && (() => {
+        const certainty = assess(reading);
+        return (
+          <div
+            key={certainty === 'unknown' ? 'unknown' : reading.material.slug}
+            className="pop absolute bottom-3 left-3 right-3 flex items-center justify-between gap-3 rounded-xl bg-black/60 px-4 py-2.5 text-white backdrop-blur"
+          >
+            {certainty === 'unknown' ? (
+              <span className="text-sm text-white/80">Point at a single item, up close</span>
+            ) : (
+              <span className={`flex items-center gap-2 text-lg ${certainty === 'unsure' ? 'opacity-75' : ''}`}>
+                <ItemIcon name={reading.material.name} icon={MATERIAL_ICONS[reading.material.slug]} tone="bg-white/15 text-white" />
+                <span className="font-serif">{reading.material.name}{certainty === 'unsure' ? '?' : ''}</span>
+                {locked && <span className="rounded-full bg-[rgb(var(--leaf))] px-2 py-0.5 font-mono text-[10px] text-black">locked</span>}
+              </span>
+            )}
+            <span className="font-mono text-xs tabular-nums text-white/80">
+              {certainty === 'unknown' ? 'not sure' : percent(reading.confidence)}
+            </span>
+          </div>
+        );
+      })()}
 
       {flash && <div className="absolute inset-0 animate-[fadeOut_.35s_ease-out_forwards] bg-white" aria-hidden="true" />}
 
