@@ -1,0 +1,117 @@
+"""JSON API, mounted under /api."""
+from __future__ import annotations
+
+import logging
+from datetime import datetime, timezone
+
+from flask import Blueprint, current_app, jsonify, request
+from werkzeug.exceptions import BadRequest, NotFound
+
+from ..materials import MATERIAL_MAPPING, SLUG_TO_CLASS, material_slug
+from ..services.classifier import InvalidImageError
+from ..services.impact import calculate_impact, estimate_size
+from ..services.location import resolve_location
+
+logger = logging.getLogger(__name__)
+bp = Blueprint('api', __name__, url_prefix='/api')
+
+ALLOWED_EXTENSIONS = {'jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'}
+
+
+def _services():
+    return current_app.extensions['trashform']
+
+
+def _material_payload(class_name: str) -> dict:
+    m = MATERIAL_MAPPING[class_name]
+    return {
+        'slug': material_slug(class_name),
+        'name': m['display_name'],
+        'icon': m['icon'],
+        'category': m['category'],
+        'refund_potential': m['refund_potential'],
+    }
+
+
+@bp.get('/health')
+def health():
+    svc = _services()
+    return jsonify({
+        'status': 'ok',
+        'model_loaded': svc.classifier.ready,
+        'claude_enabled': svc.advisor.enabled,
+        'time': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+    })
+
+
+@bp.get('/materials')
+def materials():
+    return jsonify([_material_payload(name) for name in MATERIAL_MAPPING])
+
+
+@bp.post('/predict')
+def predict():
+    upload = request.files.get('image')
+    if upload is None or not upload.filename:
+        raise BadRequest('Attach an image in the "image" field.')
+    ext = upload.filename.rsplit('.', 1)[-1].lower() if '.' in upload.filename else ''
+    if ext not in ALLOWED_EXTENSIONS:
+        raise BadRequest(f'Unsupported file type. Use one of: {", ".join(sorted(ALLOWED_EXTENSIONS))}.')
+
+    svc = _services()
+    try:
+        prediction = svc.classifier.predict(upload.read())
+    except InvalidImageError as exc:
+        raise BadRequest(str(exc)) from exc
+
+    class_name = prediction.class_name
+    material = MATERIAL_MAPPING[class_name]
+    size = estimate_size(prediction.image_size, class_name)
+    impact = calculate_impact(class_name, size)
+    location = resolve_location(request.form.get('location'), use_ip=svc.config.use_ip_geolocation)
+
+    svc.analytics.record(
+        material=material['display_name'],
+        category=material['category'],
+        impact=impact,
+        location=location.label,
+    )
+
+    top = sorted(prediction.probabilities.items(), key=lambda kv: -kv[1])[:3]
+    return jsonify({
+        'material': _material_payload(class_name),
+        'confidence': round(prediction.confidence, 4),
+        'alternatives': [
+            {'slug': material_slug(n), 'name': MATERIAL_MAPPING[n]['display_name'], 'confidence': round(p, 4)}
+            for n, p in top
+        ],
+        'impact': impact,
+        'guidance': svc.advisor.tips(class_name),
+        'centers': svc.advisor.recycling_centers(class_name, location),
+        'location': location.to_dict(),
+    })
+
+
+@bp.get('/centers/<slug>')
+def centers(slug: str):
+    class_name = SLUG_TO_CLASS.get(slug)
+    if class_name is None:
+        raise NotFound(f'Unknown material "{slug}".')
+    svc = _services()
+    location = resolve_location(request.args.get('city'), use_ip=svc.config.use_ip_geolocation)
+    return jsonify({
+        'material': _material_payload(class_name),
+        'location': location.to_dict(),
+        'centers': svc.advisor.recycling_centers(class_name, location),
+    })
+
+
+@bp.get('/analytics')
+def analytics():
+    return jsonify(_services().analytics.summary())
+
+
+@bp.delete('/analytics')
+def reset_analytics():
+    _services().analytics.reset()
+    return '', 204

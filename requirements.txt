@@ -1,11 +1,7 @@
-tensorflow>=2.10.0
-numpy>=1.21.0
-matplotlib>=3.5.0
-seaborn>=0.11.0
-scikit-learn>=1.1.0
-Pillow>=9.0.0
-pathlib2>=2.3.0
-flask>=2.0.0
-flask-cors>=3.0.0
-requests>=2.25.0
-anthropic>=0.40.0
+# Runtime dependencies for the web app
+flask>=3.0
+numpy>=1.23
+pillow>=10.0
+requests>=2.31
+anthropic>=0.40
+tensorflow>=2.13

@@ -26,4 +26,4 @@ if [ -z "${CLAUDE_API_KEY:-}" ] && [ ! -f .env ]; then
 fi
 
 echo "Starting Trashform at http://localhost:${PORT:-9000}"
-exec python app/server.py
+exec python backend/run.py
