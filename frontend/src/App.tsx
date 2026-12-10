@@ -56,7 +56,7 @@ export default function App() {
           n="02"
           kicker="the guide"
           title={<>No photo? <em className="italic text-forest">Look it up.</em></>}
-          aside="Forty-plus everyday items that trip people up, and where they actually go."
+          aside="70+ everyday items that trip people up, where they actually go, and the mistakes people make."
         >
           <BinGuide />
         </Chapter>

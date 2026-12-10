@@ -49,8 +49,13 @@ export function Uploader({ onResult }: { onResult: (r: PredictResult, preview: s
         document.getElementById('classify')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     };
+    const onCamera = () => { setMode('camera'); setError(null); };
     window.addEventListener('paste', onPaste);
-    return () => window.removeEventListener('paste', onPaste);
+    window.addEventListener('trashform:camera', onCamera);
+    return () => {
+      window.removeEventListener('paste', onPaste);
+      window.removeEventListener('trashform:camera', onCamera);
+    };
   }, []);
 
   const onDrop = (e: DragEvent) => {
