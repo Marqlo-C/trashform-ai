@@ -122,6 +122,10 @@ Rather than retrain, the app checks how much to trust each answer:
 | Plain gray frame | Organic Waste, 84% | "Doesn't look like something I know" |
 | Blank wall | Metal | "Doesn't look like something I know" |
 
+<p align="center">
+  <img src="docs/screenshots/uncertain.jpg" alt="A drawn brown face: instead of a confident verdict, the app says it isn't sure and offers Textiles, Paper or Footwear to pick from" width="800">
+</p>
+
 - **Confidence bar:** a verdict needs at least 90% and a 30-point lead over the runner-up; otherwise you pick from the top three.
 - **Blank-frame check:** if brightness barely varies across the image, it's treated as unknown however confident the model is.
 - **Mirror averaging:** each photo is also classified flipped, and the two answers are averaged.
