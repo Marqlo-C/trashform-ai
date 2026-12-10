@@ -37,6 +37,6 @@ class Config:
         return self.data_dir / 'recycling_analytics.json'
 
     @classmethod
-    def from_env(cls) -> 'Config':
+    def from_env(cls) -> Config:
         load_dotenv(PROJECT_ROOT / '.env')
         return cls()
