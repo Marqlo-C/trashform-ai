@@ -25,13 +25,23 @@ if [ -z "${CLAUDE_API_KEY:-}" ] && [ ! -f .env ]; then
   fi
 fi
 
-if [ ! -f frontend/dist/index.html ]; then
+needs_build() {
+  [ ! -f frontend/dist/index.html ] && return 0
+  # Rebuild when any frontend source is newer than the last build
+  [ -n "$(find frontend/src frontend/index.html frontend/public -newer frontend/dist/index.html -print -quit)" ]
+}
+
+if needs_build; then
   if ! command -v npm >/dev/null; then
     echo "Node.js (npm) is needed to build the frontend: https://nodejs.org" >&2
     exit 1
   fi
-  echo "Building the frontend (first run only)..."
-  (cd frontend && npm ci --no-audit --no-fund && npm run build)
+  echo "Building the frontend..."
+  (
+    cd frontend
+    [ -d node_modules ] || npm ci --no-audit --no-fund
+    npm run build
+  )
 fi
 
 echo "Starting Trashform at http://localhost:${PORT:-9000}"
