@@ -3,6 +3,7 @@ import { BINS, binById, type BinId } from '../data/bins';
 import { GUIDE, relatedItems, searchGuide, type GuideItem } from '../data/guide';
 import { MYTHS } from '../data/myths';
 import { Reveal, Spotlight } from './Motion';
+import { ItemIcon } from './ItemIcon';
 
 /** Bold the part of `text` that matches the query. */
 function Highlight({ text, query }: { text: string; query: string }) {
@@ -27,10 +28,10 @@ function ItemCard({
       className={`h-full rounded-xl border bg-card/90 transition duration-300 ${open ? 'border-ink-3/60 shadow-lift' : 'border-line hover:-translate-y-0.5 hover:border-ink-3/60'}`}
     >
       <button type="button" onClick={onToggle} aria-expanded={open} className="w-full p-4 text-left">
-        <div className="flex items-start justify-between gap-3">
-          <p className="font-medium">
-            <span className="mr-2" aria-hidden="true">{item.emoji}</span>
-            <Highlight text={item.name} query={query} />
+        <div className="flex items-center justify-between gap-3">
+          <p className="flex items-center gap-3 font-medium">
+            <ItemIcon name={item.name} icon={item.icon} tone={b.tile} />
+            <span><Highlight text={item.name} query={query} /></span>
           </p>
           <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${b.tone}`}>{b.short}</span>
         </div>
@@ -55,9 +56,10 @@ function ItemCard({
                     type="button"
                     tabIndex={open ? 0 : -1}
                     onClick={() => onSearch(r.name)}
-                    className="rounded-full border border-line px-2.5 py-0.5 text-xs text-ink-2 transition hover:border-leaf hover:text-ink"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-line py-0.5 pl-1 pr-2.5 text-xs text-ink-2 transition hover:border-leaf hover:text-ink"
                   >
-                    {r.emoji} {r.name}
+                    <ItemIcon name={r.name} icon={r.icon} tone={b.tile} size="sm" />
+                    {r.name}
                   </button>
                 ))}
               </div>

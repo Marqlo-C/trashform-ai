@@ -2,6 +2,8 @@ import { CATEGORY_INFO, mass, number, percent } from '../lib/format';
 import type { PredictResult } from '../lib/types';
 import { CountUp, Reveal } from './Motion';
 import { FeedbackPrompt } from './FeedbackPrompt';
+import { ItemIcon } from './ItemIcon';
+import { MATERIAL_ICONS } from '../lib/materialIcons';
 
 function Stat({ label, value, format, sub }: { label: string; value: number; format: (n: number) => string; sub?: string }) {
   return (
@@ -38,8 +40,9 @@ export function Results({ result, preview, onFeedback }: { result: PredictResult
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="label !text-[10px]">identified as</p>
-                  <h2 className="mt-1 font-serif text-4xl">
-                    <span className="mr-2" aria-hidden="true">{material.icon}</span>{material.name}
+                  <h2 className="mt-2 flex items-center gap-3 font-serif text-4xl">
+                    <ItemIcon name={material.name} icon={MATERIAL_ICONS[material.slug]} tone="bg-leaf/15 text-forest" />
+                    {material.name}
                   </h2>
                 </div>
                 <span className={`mt-1 shrink-0 rounded-full border px-3 py-1 text-xs font-medium ${category.tone}`}>

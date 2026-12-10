@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BINS, binById, type BinId } from '../data/bins';
 import { GUIDE, type GuideItem } from '../data/guide';
 import { ripple } from '../lib/ripple';
+import { ItemIcon } from './ItemIcon';
 
 const ROUNDS = 8;
 const BEST_KEY = 'trashform-best-sort';
@@ -130,7 +131,7 @@ export function SortGame() {
           <ul className="mx-auto mt-8 max-w-md space-y-1.5 text-left text-sm">
             {answers.filter((a) => !a.correct).map((a) => (
               <li key={a.item.name} className="flex justify-between gap-4 border-b border-line pb-1.5">
-                <span>{a.item.emoji} {a.item.name}</span>
+                <span className="flex items-center gap-2"><ItemIcon name={a.item.name} icon={a.item.icon} tone={binById[a.item.bin].tile} size="sm" />{a.item.name}</span>
                 <span className="text-ink-3">{binById[a.item.bin].short}</span>
               </li>
             ))}
@@ -145,11 +146,13 @@ export function SortGame() {
               key={item.name + round}
               className={`mx-auto mt-5 inline-flex flex-col items-center ${feedback ? (feedback.correct ? '' : 'shake') : 'pop'}`}
             >
-              <span
-                className={`text-7xl transition-all duration-700 ease-[cubic-bezier(.5,-0.4,.7,.4)] ${feedback?.correct ? 'translate-y-24 scale-50 opacity-0' : ''}`}
-                aria-hidden="true"
-              >
-                {item.emoji}
+              <span className={`transition-all duration-700 ease-[cubic-bezier(.5,-0.4,.7,.4)] ${feedback?.correct ? 'translate-y-24 scale-50 opacity-0' : ''}`}>
+                <ItemIcon
+                  name={item.name}
+                  icon={item.icon}
+                  size="xl"
+                  tone={feedback ? `${binById[item.bin].tile} transition-colors duration-300` : 'bg-sunk text-ink transition-colors duration-300'}
+                />
               </span>
               <span className="mt-3 font-serif text-3xl">{item.name}</span>
             </div>

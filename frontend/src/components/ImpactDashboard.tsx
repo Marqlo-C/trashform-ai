@@ -2,6 +2,17 @@ import { useState } from 'react';
 import { CATEGORY_INFO, mass, number, relativeTime } from '../lib/format';
 import { Chapter } from './Chapter';
 import { CountUp, Reveal } from './Motion';
+import { Award, Globe, Recycle, ShieldCheck, Sprout, Target, Trophy, Wind, type LucideIcon } from 'lucide-react';
+
+const ACHIEVEMENT_ICONS: Record<string, LucideIcon> = {
+  'First Step': Sprout,
+  'Eco Warrior': Recycle,
+  'Green Champion': Trophy,
+  'Sustainability Master': Globe,
+  'Carbon Saver': Wind,
+  'Climate Hero': ShieldCheck,
+  'Recycling Expert': Target,
+};
 import type { Analytics, FeedbackSummary } from '../lib/types';
 
 function Tile({ label, value, format, hint }: { label: string; value: number; format: (n: number) => string; hint: string }) {
@@ -139,7 +150,10 @@ export function ImpactDashboard({
                   key={a.name}
                   className={`rounded-lg border p-3 transition ${a.unlocked ? 'border-leaf/50 bg-leaf/10' : 'border-line opacity-50 grayscale'}`}
                 >
-                  <span className="text-xl" aria-hidden="true">{a.icon}</span>
+                  {(() => {
+                    const Icon = ACHIEVEMENT_ICONS[a.name] ?? Award;
+                    return <Icon size={20} strokeWidth={1.6} aria-hidden="true" className={a.unlocked ? 'text-forest' : 'text-ink-3'} />;
+                  })()}
                   <p className="mt-1 text-sm font-medium">{a.name}</p>
                   <p className="text-xs text-ink-3">{a.description}</p>
                   <span className="sr-only">{a.unlocked ? 'Unlocked' : 'Locked'}</span>

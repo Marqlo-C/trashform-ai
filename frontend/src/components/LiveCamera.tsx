@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { percent } from '../lib/format';
 import type { ClassifyResult } from '../lib/types';
+import { MATERIAL_ICONS } from '../lib/materialIcons';
+import { ItemIcon } from './ItemIcon';
 
 const INTERVAL_MS = 650; // time between frames sent for classification
 const FRAME_WIDTH = 320; // frames are downscaled before upload: fast, and the model only needs 224px
@@ -145,7 +147,7 @@ export function LiveCamera({ onCapture, busy }: { onCapture: (file: File) => voi
       {reading && (
         <div key={reading.material.slug} className="pop absolute bottom-3 left-3 right-3 flex items-center justify-between gap-3 rounded-xl bg-black/60 px-4 py-2.5 text-white backdrop-blur">
           <span className="flex items-center gap-2 text-lg">
-            <span aria-hidden="true">{reading.material.icon}</span>
+            <ItemIcon name={reading.material.name} icon={MATERIAL_ICONS[reading.material.slug]} tone="bg-white/15 text-white" />
             <span className="font-serif">{reading.material.name}</span>
             {locked && <span className="rounded-full bg-[rgb(var(--leaf))] px-2 py-0.5 font-mono text-[10px] text-black">locked</span>}
           </span>

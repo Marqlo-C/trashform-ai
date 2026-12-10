@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { api } from '../lib/api';
 import type { Material } from '../lib/types';
+import { MATERIAL_ICONS } from '../lib/materialIcons';
+import { ItemIcon } from './ItemIcon';
 
 type State = 'ask' | 'pick' | 'sending' | 'thanks' | 'error';
 
@@ -41,8 +43,8 @@ export function FeedbackPrompt({
         <div className="flex items-center justify-between gap-3">
           <span className="text-ink-2">Did we get it right?</span>
           <div className="flex gap-2">
-            <button type="button" className="btn-ghost !px-3 !py-1 text-xs" onClick={() => send(predicted.slug)}>👍 Yes</button>
-            <button type="button" className="btn-ghost !px-3 !py-1 text-xs" onClick={openPicker}>👎 No</button>
+            <button type="button" className="btn-ghost !px-3 !py-1 text-xs" onClick={() => send(predicted.slug)}>Yes</button>
+            <button type="button" className="btn-ghost !px-3 !py-1 text-xs" onClick={openPicker}>No</button>
           </div>
         </div>
       )}
@@ -55,9 +57,10 @@ export function FeedbackPrompt({
                 key={m.slug}
                 type="button"
                 onClick={() => send(m.slug)}
-                className="rounded-full border border-line px-2.5 py-1 text-xs transition hover:border-leaf hover:bg-leaf/10"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line py-1 pl-1 pr-2.5 text-xs transition hover:border-leaf hover:bg-leaf/10"
               >
-                <span aria-hidden="true">{m.icon}</span> {m.name}
+                <ItemIcon name={m.name} icon={MATERIAL_ICONS[m.slug]} size="sm" />
+                {m.name}
               </button>
             ))}
           </div>
