@@ -65,7 +65,38 @@ def location_from_ip(timeout: float = 4.0) -> Location:
     return DEFAULT_LOCATION
 
 
-def resolve_location(city: str | None, use_ip: bool = True) -> Location:
-    if city and city.strip():
-        return location_for_city(city)
+def parse_coords(lat: str | None, lng: str | None) -> tuple[float, float] | None:
+    """Validate browser-supplied coordinates; anything malformed is ignored."""
+    try:
+        la, ln = float(lat), float(lng)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    if -90 <= la <= 90 and -180 <= ln <= 180:
+        return la, ln
+    return None
+
+
+def resolve_location(city: str | None, use_ip: bool = False, *, region: str | None = None,
+                     lat: str | None = None, lng: str | None = None) -> Location:
+    """Best available location, in order: browser coordinates, typed city, IP lookup, default.
+
+    Browser geolocation is the accurate path: the frontend asks the user's
+    permission, then sends coordinates plus a reverse-geocoded city name.
+    """
+    coords = parse_coords(lat, lng)
+    name = (city or '').strip()
+    if coords:
+        known = KNOWN_CITIES.get(name.lower())
+        return Location(
+            city=name or 'your area',
+            region=(region or '').strip() or (known.region if known else ''),
+            country=known.country if known else '',
+            lat=coords[0],
+            lng=coords[1],
+        )
+    if name:
+        place = location_for_city(name)
+        if region and region.strip() and not place.region:
+            return Location(place.city, region.strip(), place.country, place.lat, place.lng)
+        return place
     return location_from_ip() if use_ip else DEFAULT_LOCATION

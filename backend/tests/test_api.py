@@ -161,3 +161,10 @@ def test_reset_clears_feedback_too(client):
     client.post('/api/feedback', json={'predicted': 'plastic', 'actual': 'glass'})
     client.delete('/api/analytics')
     assert client.get('/api/feedback').get_json()['total'] == 0
+
+
+def test_predict_uses_browser_coordinates(client):
+    res = upload(client, location='Fresno', region='California', lat='36.74', lng='-119.79')
+    body = res.get_json()
+    assert body['location']['label'] == 'Fresno, California'
+    assert body['location']['lat'] == 36.74

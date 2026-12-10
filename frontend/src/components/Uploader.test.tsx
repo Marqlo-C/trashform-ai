@@ -56,3 +56,26 @@ it('shows the server error message', async () => {
   fireEvent.click(screen.getByRole('button', { name: /identify item/i }));
   expect(await screen.findByRole('alert')).toHaveTextContent('File is not a readable image');
 });
+
+it('sends browser coordinates when the user allows location', async () => {
+  const getCurrentPosition = vi.fn((ok: PositionCallback) =>
+    ok({ coords: { latitude: 38.54491, longitude: -121.74052 } } as GeolocationPosition),
+  );
+  Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition }, configurable: true });
+  const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) =>
+    String(url).includes('bigdatacloud')
+      ? new Response(JSON.stringify({ city: 'Davis', principalSubdivision: 'California' }))
+      : new Response(JSON.stringify(result), { status: 200 }),
+  );
+  render(<Uploader onResult={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: /use my location/i }));
+  await waitFor(() => expect(screen.getByPlaceholderText(/city/i)).toHaveValue('Davis, California'));
+
+  pickFile(new File(['png'], 'can.png', { type: 'image/png' }));
+  fireEvent.click(screen.getByRole('button', { name: /identify item/i }));
+  await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => u === '/api/predict')).toBe(true));
+  const body = fetchMock.mock.calls.find(([u]) => u === '/api/predict')![1]!.body as FormData;
+  expect(body.get('location')).toBe('Davis');
+  expect(body.get('region')).toBe('California');
+  expect(body.get('lat')).toBe('38.545'); // rounded to ~100 m before leaving the browser
+});

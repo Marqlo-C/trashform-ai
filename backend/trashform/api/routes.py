@@ -94,7 +94,11 @@ def predict():
     material = MATERIAL_MAPPING[class_name]
     size = estimate_size(prediction.image_size, class_name)
     impact = calculate_impact(class_name, size)
-    location = resolve_location(request.form.get('location'), use_ip=svc.config.use_ip_geolocation)
+    form = request.form
+    location = resolve_location(
+        form.get('location'), use_ip=svc.config.use_ip_geolocation,
+        region=form.get('region'), lat=form.get('lat'), lng=form.get('lng'),
+    )
 
     svc.analytics.record(
         material=material['display_name'],
@@ -120,7 +124,11 @@ def centers(slug: str):
     if class_name is None:
         raise NotFound(f'Unknown material "{slug}".')
     svc = _services()
-    location = resolve_location(request.args.get('city'), use_ip=svc.config.use_ip_geolocation)
+    args = request.args
+    location = resolve_location(
+        args.get('city'), use_ip=svc.config.use_ip_geolocation,
+        region=args.get('region'), lat=args.get('lat'), lng=args.get('lng'),
+    )
     return jsonify({
         'material': _material_payload(class_name),
         'location': location.to_dict(),

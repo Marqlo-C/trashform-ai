@@ -41,7 +41,7 @@ Open **http://localhost:9000**. The first run sets up a virtual environment, ins
   <img src="docs/screenshots/result.jpg" alt="Result for a cardboard box: recyclable, impact estimates, guidance and drop-off locations" width="900">
 </p>
 
-Each result shows:
+Allow location when asked (or type a city) to get drop-offs near you. Each result shows:
 
 | | |
 | --- | --- |
@@ -74,7 +74,7 @@ Copy `.env.example` to `.env`. Every setting is optional.
 | `CLAUDE_MODEL` | `claude-sonnet-5-5` | Claude model to use |
 | `PORT`, `HOST` | `9000`, `127.0.0.1` | Where the server listens |
 | `MAX_UPLOAD_MB` | `10` | Largest accepted upload |
-| `IP_GEOLOCATION` | `1` | `0` skips the IP location lookup when no city is entered (falls back to Davis, CA) |
+| `IP_GEOLOCATION` | `0` | `1` guesses the city from the server's public IP when the browser shares no location and no city is typed. Only useful when running locally; otherwise the default is Davis, CA |
 
 ## API
 
@@ -115,7 +115,8 @@ A MobileNetV2 network, fine-tuned with transfer learning on 10 waste categories,
 - **Estimates, not measurements.** Impact numbers use published per-kilogram factors and a rough size guess from the photo.
 - **Drop-off locations come from Claude** and can be out of date or wrong. Call ahead.
 - **Local rules vary.** The guide and verdicts follow typical US curbside programs; your city may differ.
-- **Privacy.** Photos and camera frames are processed in memory and never saved. Feedback stores labels only. Stats live in `data/` on your machine.
+- **Location.** With your permission, the browser shares your position, rounded to about 100 m. It's turned into a city name by [BigDataCloud](https://www.bigdatacloud.com/)'s free reverse geocoder and used only to find drop-offs. Decline and you can type a city instead.
+- **Privacy.** Photos and camera frames are processed in memory and never saved. Feedback stores labels only. Stats, which include the city of each item, live in `data/` on your machine.
 
 ## Contributing
 

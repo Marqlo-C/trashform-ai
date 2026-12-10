@@ -23,10 +23,15 @@ export const api = {
   health: () => request<Health>('/api/health'),
   analytics: () => request<Analytics>('/api/analytics'),
   resetAnalytics: () => request<void>('/api/analytics', { method: 'DELETE' }),
-  predict: (image: File, location: string) => {
+  predict: (image: File, place: { city?: string; region?: string; lat?: number; lng?: number } = {}) => {
     const form = new FormData();
     form.append('image', image);
-    if (location) form.append('location', location);
+    if (place.city) form.append('location', place.city);
+    if (place.region) form.append('region', place.region);
+    if (place.lat !== undefined && place.lng !== undefined) {
+      form.append('lat', String(place.lat));
+      form.append('lng', String(place.lng));
+    }
     return request<PredictResult>('/api/predict', { method: 'POST', body: form });
   },
   classify: (image: Blob, signal?: AbortSignal) => {

@@ -30,7 +30,7 @@ class Config:
     claude_api_key: str | None = field(default_factory=lambda: os.getenv('CLAUDE_API_KEY') or None)
     claude_model: str = field(default_factory=lambda: os.getenv('CLAUDE_MODEL', 'claude-sonnet-5-5'))
     max_upload_mb: int = field(default_factory=lambda: int(os.getenv('MAX_UPLOAD_MB', '10')))
-    use_ip_geolocation: bool = field(default_factory=lambda: os.getenv('IP_GEOLOCATION', '1') == '1')
+    use_ip_geolocation: bool = field(default_factory=lambda: os.getenv('IP_GEOLOCATION', '0') == '1')
 
     @property
     def analytics_file(self) -> Path:

@@ -3,6 +3,8 @@ import { api, ApiError } from '../lib/api';
 import type { PredictResult } from '../lib/types';
 import { Spotlight } from './Motion';
 import { LiveCamera } from './LiveCamera';
+import { LocateFixed, LoaderCircle } from 'lucide-react';
+import { getBrowserLocation, locationPermission, type BrowserLocation } from '../lib/geo';
 
 const CITIES = ['Davis', 'San Francisco', 'Los Angeles', 'Seattle', 'Portland', 'Austin', 'Denver', 'New York'];
 const MAX_MB = 10;
@@ -16,6 +18,28 @@ export function Uploader({ onResult }: { onResult: (r: PredictResult, preview: s
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<'upload' | 'camera'>('upload');
+  const [geo, setGeo] = useState<BrowserLocation | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [geoNote, setGeoNote] = useState<string | null>(null);
+
+  const locate = async () => {
+    setLocating(true);
+    setGeoNote(null);
+    const found = await getBrowserLocation();
+    setLocating(false);
+    if (!found) {
+      setGeoNote('Location unavailable. Type a city instead.');
+      return null;
+    }
+    setGeo(found);
+    setCity(found.city ? [found.city, found.region].filter(Boolean).join(', ') : 'Current location');
+    return found;
+  };
+
+  // If the user already allowed location on a past visit, fill it in quietly.
+  useEffect(() => {
+    locationPermission().then((state) => { if (state === 'granted') locate(); });
+  }, []);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -69,7 +93,14 @@ export function Uploader({ onResult }: { onResult: (r: PredictResult, preview: s
     setLoading(true);
     setError(null);
     try {
-      const result = await api.predict(f, city);
+      // No city yet: ask for location now, when the reason is obvious. Declining is fine.
+      // Typing a city clears `geo`, so whichever the user touched last wins.
+      let place = geo;
+      if (!place && !city.trim()) place = await locate();
+      const result = await api.predict(
+        f,
+        place ? { city: place.city, region: place.region, lat: place.lat, lng: place.lng } : { city: city.trim() },
+      );
       onResult(result, url);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
@@ -158,15 +189,25 @@ export function Uploader({ onResult }: { onResult: (r: PredictResult, preview: s
       )}
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-        <label className="flex-1">
+        <label className="relative flex-1">
           <span className="sr-only">Your city</span>
           <input
             list="cities"
             value={city}
-            onChange={(e) => setCity(e.target.value)}
-            placeholder="City (optional, else we use your IP)"
-            className="w-full rounded-full border border-line bg-paper px-4 py-2.5 text-sm placeholder:text-ink-3 focus:border-leaf focus:outline-none"
+            onChange={(e) => { setCity(e.target.value); setGeo(null); }}
+            placeholder="Your city, for nearby drop-offs"
+            className="w-full rounded-full border border-line bg-paper py-2.5 pl-4 pr-11 text-sm placeholder:text-ink-3 focus:border-leaf focus:outline-none"
           />
+          <button
+            type="button"
+            onClick={locate}
+            disabled={locating}
+            title="Use my location"
+            aria-label="Use my location"
+            className={`absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full transition hover:bg-sunk ${geo ? 'text-leaf' : 'text-ink-3 hover:text-ink'}`}
+          >
+            {locating ? <LoaderCircle size={16} className="animate-spin" /> : <LocateFixed size={16} />}
+          </button>
           <datalist id="cities">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
         </label>
         <button
@@ -180,6 +221,7 @@ export function Uploader({ onResult }: { onResult: (r: PredictResult, preview: s
         </button>
       </div>
 
+      {geoNote && !error && <p className="mt-2 pl-4 text-xs text-ink-3">{geoNote}</p>}
       {error && (
         <p role="alert" className="mt-3 rounded-lg border border-clay/40 bg-clay/10 px-3 py-2 text-sm text-clay">
           {error}

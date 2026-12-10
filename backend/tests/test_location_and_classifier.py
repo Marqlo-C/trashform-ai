@@ -44,3 +44,30 @@ def test_load_image_rejects_garbage():
 def test_load_image_converts_to_rgb():
     img = load_image(make_image(fmt='PNG').read())
     assert img.mode == 'RGB'
+
+
+def test_coordinates_win_over_everything(monkeypatch):
+    monkeypatch.setattr(loc, 'location_from_ip', lambda: pytest.fail('should not call IP lookup'))
+    place = loc.resolve_location('Fresno', use_ip=True, region='California', lat='36.74', lng='-119.79')
+    assert (place.city, place.region, place.lat, place.lng) == ('Fresno', 'California', 36.74, -119.79)
+    assert place.label == 'Fresno, California'
+
+
+def test_coordinates_without_city_name():
+    place = loc.resolve_location(None, lat='47.6', lng='-122.3')
+    assert place.label == 'your area'
+    assert place.lat == 47.6
+
+
+@pytest.mark.parametrize('lat,lng', [('abc', '1'), ('95', '0'), ('0', '-200'), (None, '5')])
+def test_bad_coordinates_are_ignored(lat, lng):
+    assert loc.resolve_location('Austin', lat=lat, lng=lng).city == 'Austin'
+
+
+def test_typed_city_gets_region_from_browser():
+    assert loc.resolve_location('Fresno', region='California').label == 'Fresno, California'
+
+
+def test_no_location_and_ip_off_uses_default(monkeypatch):
+    monkeypatch.setattr(loc, 'location_from_ip', lambda: pytest.fail('IP lookup is off'))
+    assert loc.resolve_location(None) == loc.DEFAULT_LOCATION
