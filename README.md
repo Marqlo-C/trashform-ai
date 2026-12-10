@@ -1,67 +1,29 @@
 <p align="center">
-  <img src="docs/logo.svg" alt="" width="96">
+  <img src="docs/logo.svg" alt="" width="88">
 </p>
 
 <h1 align="center">Trashform</h1>
 
 <p align="center">
-  <strong>Snap a photo of anything you're about to throw away. Trashform tells you what it's made of,<br>which bin it belongs in, where to take it, and how much carbon you save by getting it right.</strong>
+  Point your camera at something you're about to throw away. Trashform tells you which bin it goes in,<br>
+  where to drop it off nearby, and how much CO₂ you keep out of the air by getting it right.
 </p>
 
 <p align="center">
   <a href="https://github.com/Marqlo-C/trashform-ai/actions/workflows/ci.yml"><img src="https://github.com/Marqlo-C/trashform-ai/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/TensorFlow-MobileNetV2-FF6F00?logo=tensorflow&logoColor=white" alt="TensorFlow">
-  <img src="https://img.shields.io/badge/Flask-3-000000?logo=flask&logoColor=white" alt="Flask">
   <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black" alt="React">
-  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Claude-API-D97757?logo=anthropic&logoColor=white" alt="Claude API">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/hero.jpg" alt="Trashform home page" width="900">
+  <img src="docs/screenshots/hero.jpg" alt="Trashform home page with the upload and live camera panel" width="900">
 </p>
 
-## Features
+## Run it
 
-- **Material recognition.** A MobileNetV2 network, fine-tuned with transfer learning, sorts a photo into 10 classes: battery, organic, cardboard, textiles, glass, metal, paper, plastic, footwear, and general waste. It shows its confidence and runner-up guesses.
-- **Live camera mode.** Point your camera at an item and the label updates a few times a second; brackets lock on when the answer is stable, then one tap runs the full analysis. Frames are downscaled and classified on a lightweight endpoint, and nothing is stored.
-- **Clear disposal verdict.** Each class maps to recyclable, compostable, donate, hazardous, or landfill, in plain language.
-- **Local guidance from Claude.** Nearby drop-off locations (linked to Google Maps) and practical, material-specific tips. Without an API key, the app falls back to built-in guidance instead of failing.
-- **Impact estimates.** CO₂, driving miles, energy, and water saved, using EPA and Carbon Trust factors scaled by the item's estimated size.
-- **Feedback loop.** "Did we get it right?" on every result. Corrections are saved as labels only (never the photo) and power a model report card with real-world accuracy and the most common mix-ups.
-- **Personal dashboard.** Running totals, a breakdown by material, recent history, yearly projections, and achievements.
-- **"Which bin?" guide.** Search 40+ everyday items that trip people up (pizza boxes, coffee cups, batteries) and filter by bin. Works with no photo and no AI.
-- **Sorting game.** Eight random items, five bins, number-key shortcuts, streaks and a saved best score.
-- **Crafted UI.** A scroll-driven story, a dot-grid background that reacts to your cursor and ripples on results, count-up stats, and System / Light / Dark themes with a circular reveal transition. Responsive, keyboard-accessible, and respects reduced-motion settings.
-
-<p align="center">
-  <img src="docs/screenshots/result.jpg" alt="Classification result with impact, guidance and drop-off locations" width="900">
-</p>
-
-## Architecture
-
-```mermaid
-flowchart LR
-    subgraph Browser
-      UI[React + TypeScript UI]
-    end
-    subgraph Flask API
-      R[/api routes/] --> C[Classifier<br/>MobileNetV2]
-      R --> I[Impact model]
-      R --> A[Advisor<br/>Claude API]
-      R --> L[Location<br/>city or IP]
-      R --> S[(Analytics<br/>JSON store)]
-    end
-    UI -- "POST /api/predict (photo)" --> R
-    R -- "material · impact · tips · centers" --> UI
-```
-
-The backend is a Flask app factory with each concern in its own service, so the model and the Claude client can be swapped for fakes in tests. TensorFlow loads once at startup. Images are processed in memory and never written to disk.
-
-## Quick start
-
-**Requirements:** Python 3.10+, Node.js 18+, and optionally an [Anthropic API key](https://console.anthropic.com/).
+You need Python 3.10+ and Node.js 18+.
 
 ```bash
 git clone https://github.com/Marqlo-C/trashform-ai.git
@@ -69,124 +31,100 @@ cd trashform-ai
 ./start.sh
 ```
 
-`start.sh` creates a virtual environment, installs dependencies, builds the frontend on first run, asks for your API key, and starts the app at **http://localhost:9000**.
+Open **http://localhost:9000**. The first run sets up a virtual environment, installs dependencies and builds the frontend, so give it a few minutes. It also asks for an [Anthropic API key](https://console.anthropic.com/); press Enter to skip it, and everything except drop-off lookups and AI tips still works.
 
-### Development
+## What you can do
 
-Run the API and the Vite dev server (with hot reload) in two terminals:
+**Identify an item.** Drop, paste (⌘V) or pick a photo, or switch to **live cam**: the label updates a few times a second, the brackets lock on when the answer holds steady, and the shutter button runs the full analysis.
 
-```bash
-# Terminal 1: API on :9000
-source .venv/bin/activate
-FLASK_DEBUG=1 python backend/run.py
+<p align="center">
+  <img src="docs/screenshots/result.jpg" alt="Result for a cardboard box: recyclable, impact estimates, guidance and drop-off locations" width="900">
+</p>
 
-# Terminal 2: UI on :5173, proxies /api to :9000
-cd frontend
-npm install
-npm run dev
-```
+Each result shows:
 
-### Configuration
+| | |
+| --- | --- |
+| **Material** | One of 10 classes (battery, organic, cardboard, textiles, glass, metal, paper, plastic, footwear, general waste), with confidence and runner-up guesses |
+| **Verdict** | Recycle, compost, trash, special drop-off, or donate |
+| **Impact** | CO₂, driving miles, energy and water saved, scaled by the item's estimated size |
+| **What to do** | Prep steps and tips (from Claude, or built-in guidance without a key) |
+| **Where to take it** | Nearby drop-off spots for your city, linked to Google Maps |
+| **Did we get it right?** | Your answer feeds a model report card with real-world accuracy |
+
+**Look it up without a photo.** A searchable guide of 73 everyday items, filterable by bin. It forgives typos (`pzza` finds pizza box), and each item shows the common mistake people make with it. Below it, six recycling myths flip over to show the facts.
+
+<p align="center">
+  <img src="docs/screenshots/guide.jpg" alt="Item guide searching 'pzza' with the pizza box entry expanded" width="900">
+</p>
+
+**Test yourself.** A sorting game: 8 items, 5 bins, number keys 1–5 to answer, with streaks and a saved best score.
+
+**Track your impact.** Running totals, a breakdown by material, achievements, and how accurate the model has been on your items.
+
+Theme follows your system by default; switch between System, Light and Dark in the top bar.
+
+## Configuration
 
 Copy `.env.example` to `.env`. Every setting is optional.
 
-| Variable         | Default             | Purpose                                         |
-| ---------------- | ------------------- | ----------------------------------------------- |
-| `CLAUDE_API_KEY` | none                | Turns on drop-off lookups and AI tips           |
-| `CLAUDE_MODEL`   | `claude-sonnet-5-5` | Claude model to call                            |
-| `PORT` / `HOST`  | `9000` / `127.0.0.1`| Where the server listens                        |
-| `MAX_UPLOAD_MB`  | `10`                | Largest accepted upload                         |
-| `IP_GEOLOCATION` | `1`                 | Set to `0` to skip IP lookup when no city given |
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `CLAUDE_API_KEY` | none | Turns on drop-off lookups and AI tips |
+| `CLAUDE_MODEL` | `claude-sonnet-5-5` | Claude model to use |
+| `PORT`, `HOST` | `9000`, `127.0.0.1` | Where the server listens |
+| `MAX_UPLOAD_MB` | `10` | Largest accepted upload |
+| `IP_GEOLOCATION` | `1` | `0` skips the IP location lookup when no city is entered (falls back to Davis, CA) |
 
 ## API
 
-| Method   | Route                         | Description                                                     |
-| -------- | ----------------------------- | --------------------------------------------------------------- |
-| `POST`   | `/api/predict`                | Full analysis of an image (`multipart/form-data`: `image`, optional `location`) |
-| `POST`   | `/api/classify`               | Classification only, for the live camera (nothing recorded)     |
-| `POST`   | `/api/feedback`               | Record a correction: `{"predicted", "actual", "confidence"}`    |
-| `GET`    | `/api/feedback`               | Accuracy and most common confusions from feedback               |
-| `GET`    | `/api/centers/<material>`     | Drop-off locations for a material (`?city=` optional)           |
-| `GET`    | `/api/materials`              | All supported materials                                         |
-| `GET`    | `/api/analytics`              | Totals, breakdowns, achievements, projections                   |
-| `DELETE` | `/api/analytics`              | Clear history and feedback                                      |
-| `GET`    | `/api/health`                 | Server, model and Claude status                                 |
-
-Errors are always JSON: `{"error": "...", "status": 400}`.
-
-<details>
-<summary>Example response from <code>/api/predict</code></summary>
-
-```json
-{
-  "material": { "slug": "cardboard", "name": "Cardboard", "icon": "📦", "category": "recyclable" },
-  "confidence": 0.962,
-  "alternatives": [{ "slug": "paper", "name": "Paper", "confidence": 0.031 }],
-  "impact": { "estimated_size": "small", "total_impact_kg": 0.063, "car_miles_equivalent": 0.16, "energy_saved_kwh": 0.09, "water_saved_liters": 2 },
-  "guidance": { "tip": "…", "action": "…", "best_practice": "…", "source": "claude" },
-  "centers": [{ "name": "…", "address": "…", "hours": "…", "source": "claude" }],
-  "location": { "city": "Davis", "region": "California", "label": "Davis, California" }
-}
-```
-</details>
-
-## Testing
+The web app is a client of a small JSON API, which you can call directly:
 
 ```bash
-pip install -r requirements-dev.txt
-pytest --cov=trashform     # 66 tests, no TensorFlow needed
-ruff check backend
-
-cd frontend
-npm test                   # Vitest + Testing Library
-npm run lint && npm run typecheck
+curl -F image=@bottle.jpg -F location=Seattle http://localhost:9000/api/predict
 ```
 
-GitHub Actions runs everything on every push, on Python 3.10–3.12.
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/predict` | Full analysis: material, impact, guidance, drop-offs. Records the item in your stats. |
+| `POST` | `/api/classify` | Material only, used by the live camera. Records nothing, calls no external service. |
+| `GET` | `/api/centers/<material>?city=` | Drop-off locations for a material |
+| `GET` | `/api/materials` | The 10 materials and their categories |
+| `POST` / `GET` | `/api/feedback` | Submit `{"predicted", "actual", "confidence"}` / get accuracy and common mix-ups |
+| `GET` / `DELETE` | `/api/analytics` | Your stats / clear stats and feedback |
+| `GET` | `/api/health` | Server, model and Claude status |
 
-## Project structure
+Errors always come back as JSON: `{"error": "...", "status": 400}`.
 
-```
-trashform/
-├── backend/
-│   ├── trashform/
-│   │   ├── __init__.py          # App factory, error handling, serves the UI
-│   │   ├── config.py            # Settings from env / .env
-│   │   ├── materials.py         # Material catalogue and carbon factors
-│   │   ├── api/routes.py        # /api endpoints
-│   │   └── services/            # classifier · impact · advisor · location · analytics
-│   ├── tests/                   # pytest suite with fake model and fake Claude
-│   └── run.py                   # Entry point
-├── frontend/
-│   ├── src/components/          # Nav, Hero, Uploader, Results, ImpactDashboard, …
-│   ├── src/lib/                 # API client, types, formatters
-│   └── public/                  # Logo and favicon
-├── ml/
-│   ├── train.py                 # Transfer-learning training script
-│   └── predict.py               # Classify one image from the command line
-├── models/best_garbage_model.h5 # Trained weights
-├── .github/workflows/ci.yml
-└── start.sh
+## How it works
+
+```mermaid
+flowchart LR
+    UI[React app] -- photo --> API[Flask API]
+    API --> CV[MobileNetV2<br/>material classifier]
+    API --> IM[Impact model<br/>EPA / Carbon Trust factors]
+    API --> CL[Claude API<br/>drop-offs + tips]
+    API --> ST[(Local JSON<br/>stats + feedback)]
+    API -- result --> UI
 ```
 
-## Training the model
+A MobileNetV2 network, fine-tuned with transfer learning on 10 waste categories, does the classification. Claude handles the open-ended parts: finding real drop-off locations and writing material-specific advice.
 
-Put the dataset in `split_garbage_dataset/{training,testing}/<class>/` and run:
+## Caveats
 
-```bash
-pip install -r ml/requirements.txt
-python ml/train.py          # saves models/best_garbage_model.h5
-python ml/predict.py path/to/photo.jpg
-```
+- **Estimates, not measurements.** Impact numbers use published per-kilogram factors and a rough size guess from the photo.
+- **Drop-off locations come from Claude** and can be out of date or wrong. Call ahead.
+- **Local rules vary.** The guide and verdicts follow typical US curbside programs; your city may differ.
+- **Privacy.** Photos and camera frames are processed in memory and never saved. Feedback stores labels only. Stats live in `data/` on your machine.
 
-## Impact dashboard
+## Contributing
 
-<p align="center">
-  <img src="docs/screenshots/impact.jpg" alt="Impact dashboard" width="800">
-</p>
+Development setup, tests, project layout and model training are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Team
 
 Built by [Aktan Azat](https://github.com/aktanazat) and [Marq Lott](https://marqlo-c.github.io).
 
-Impact figures are estimates; always follow your local recycling rules.
+## License
+
+No license has been chosen yet, so all rights are reserved by the authors for now.
