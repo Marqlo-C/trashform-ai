@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trashform: AI Recycling Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Trashform Logo" class="logo">
+            </div>
+        </div>
+
+        <div class="upload-card">
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <div class="upload-text">Drop your photo here or click to browse</div>
+                <div class="upload-subtext">Supports JPG, PNG, WebP up to 10MB</div>
+                <input type="file" id="imageInput" accept="image/*" style="display: none;">
+            </div>
+            
+            <div class="preview-container" id="previewContainer">
+                <img id="preview" class="preview-image" alt="Preview">
+            </div>
+            
+            <!-- Location Selector -->
+            <div class="location-selector" style="margin: 20px 0;">
+                <label for="locationSelect" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--airbnb-gray-dark);">Choose your location:</label>
+                <select id="locationSelect" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: var(--border-radius); font-size: 1rem; background: white;">
+                    <option value="">Auto-detect from IP</option>
+                    <option value="davis">Davis, California</option>
+                    <option value="san francisco">San Francisco, California</option>
+                    <option value="new york">New York, New York</option>
+                    <option value="seattle">Seattle, Washington</option>
+                    <option value="portland">Portland, Oregon</option>
+                    <option value="austin">Austin, Texas</option>
+                    <option value="denver">Denver, Colorado</option>
+                </select>
+            </div>
+            
+            <button class="btn" id="analyzeBtn" disabled>
+                <i class="fas fa-search"></i> Analyze Item
+            </button>
+        </div>
+
+        <div class="results-container" id="resultsContainer">
+            <!-- Results will be populated here -->
+        </div>
+        
+        <!-- Analytics Button -->
+        <button class="analytics-btn" id="analyticsBtn" style="display: none;">
+            <i class="fas fa-chart-line"></i> View My Recycling Analytics
+        </button>
+        
+        <!-- Analytics Modal -->
+        <div class="analytics-modal" id="analyticsModal">
+            <div class="analytics-content">
+                <div class="analytics-header">
+                    <h2>Your Recycling Analytics</h2>
+                    <button class="analytics-close" id="analyticsClose">&times;</button>
+                </div>
+                <div class="analytics-body" id="analyticsBody">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <span>Loading analytics...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

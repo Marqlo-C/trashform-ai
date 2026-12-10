@@ -1,1 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data
+data/
+
+# Training artifacts (keep the shipped model)
+models/*.h5
+!models/best_garbage_model.h5
+split_garbage_dataset/
+
+# Editor / OS
+.vscode/
+.idea/
 .DS_Store
+*.log
