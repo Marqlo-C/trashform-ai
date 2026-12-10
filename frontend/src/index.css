@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Palette borrowed from marqlo-c.github.io, with the logo's greens as accent */
+  --paper: 238 234 225;   /* #eeeae1 */
+  --card: 246 243 236;    /* #f6f3ec */
+  --sunk: 231 226 215;    /* #e7e2d7 */
+  --ink: 27 25 22;        /* #1b1916 */
+  --ink-2: 59 55 50;      /* #3b3732 */
+  --ink-3: 107 102 94;    /* #6b665e */
+  --line: 200 196 188;    /* #c8c4bc */
+  --forest: 23 61 35;     /* logo wordmark */
+  --leaf: 94 168 58;      /* logo leaves */
+  --clay: 178 76 52;
+  --amber: 176 120 30;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: 27 25 22;
+    --card: 33 31 27;
+    --sunk: 41 38 33;
+    --ink: 238 234 225;
+    --ink-2: 200 196 188;
+    --ink-3: 154 148 138;
+    --line: 70 66 60;
+    --forest: 154 205 128;
+    --leaf: 118 190 82;
+    --clay: 224 128 100;
+    --amber: 222 170 80;
+    color-scheme: dark;
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    background-image: radial-gradient(rgb(var(--ink) / 0.05) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  ::selection { background: rgb(var(--leaf) / 0.3); }
+  :focus-visible { outline: 2px solid rgb(var(--leaf)); outline-offset: 2px; }
+}
+
+@layer components {
+  .label { @apply font-mono text-[11px] uppercase tracking-[0.14em] text-ink-3; }
+  .panel { @apply rounded-xl border border-line bg-card shadow-lift; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium
+           transition duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary { @apply btn bg-forest text-paper hover:bg-forest/90 active:scale-[.98]; }
+  .btn-ghost { @apply btn border border-line text-ink-2 hover:border-ink-3 hover:text-ink; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

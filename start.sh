@@ -25,5 +25,14 @@ if [ -z "${CLAUDE_API_KEY:-}" ] && [ ! -f .env ]; then
   fi
 fi
 
+if [ ! -f frontend/dist/index.html ]; then
+  if ! command -v npm >/dev/null; then
+    echo "Node.js (npm) is needed to build the frontend: https://nodejs.org" >&2
+    exit 1
+  fi
+  echo "Building the frontend (first run only)..."
+  (cd frontend && npm ci --no-audit --no-fund && npm run build)
+fi
+
 echo "Starting Trashform at http://localhost:${PORT:-9000}"
 exec python backend/run.py

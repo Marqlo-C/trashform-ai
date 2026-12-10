@@ -25,3 +25,7 @@ split_garbage_dataset/
 .idea/
 .DS_Store
 *.log
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
