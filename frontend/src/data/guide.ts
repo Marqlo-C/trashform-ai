@@ -189,9 +189,19 @@ function editDistance(a: string, b: string): number {
   return dp[a.length][b.length];
 }
 
+/** All items, dealt round-robin by bin so the default view shows a mix of bins. */
+export const MIXED_GUIDE: GuideItem[] = (() => {
+  const byBin = new Map<BinId, GuideItem[]>();
+  GUIDE.forEach((i) => byBin.set(i.bin, [...(byBin.get(i.bin) ?? []), i]));
+  const queues = [...byBin.values()];
+  const out: GuideItem[] = [];
+  while (queues.some((q) => q.length)) queues.forEach((q) => q.length && out.push(q.shift()!));
+  return out;
+})();
+
 export function searchGuide(query: string): GuideItem[] {
   const q = query.trim().toLowerCase();
-  if (!q) return GUIDE;
+  if (!q) return MIXED_GUIDE;
   return GUIDE.map((item) => ({ item, s: Math.max(...[item.name, ...(item.aliases ?? [])].map((t) => score(t, q))) }))
     .filter((r) => r.s > 0)
     .sort((a, b) => b.s - a.s)

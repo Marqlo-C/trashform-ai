@@ -22,6 +22,7 @@ export default {
       },
       fontFamily: {
         serif: ['Spectral', '"Iowan Old Style"', 'Georgia', 'serif'],
+        script: ['"Playwrite US Trad"', 'cursive'],
         mono: ['"DM Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
         sans: ['system-ui', '-apple-system', '"Helvetica Neue"', 'sans-serif'],
       },

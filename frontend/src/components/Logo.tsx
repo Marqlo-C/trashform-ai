@@ -15,7 +15,7 @@ export function Wordmark() {
   return (
     <span className="group flex items-center gap-2 text-forest">
       <Logo className="h-8 w-8 transition-transform duration-700 ease-out group-hover:rotate-[360deg]" />
-      <span className="font-serif text-[1.65rem] leading-none tracking-tight">trashform</span>
+      <span className="font-script text-[1.35rem] font-light leading-none">trashform</span>
     </span>
   );
 }
