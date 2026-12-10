@@ -54,15 +54,6 @@
   }
 }
 
-/* Logo variants follow the resolved theme */
-.logo-dark { display: none; }
-:root[data-theme='dark'] .logo-light { display: none; }
-:root[data-theme='dark'] .logo-dark { display: block; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .logo-light { display: none; }
-  :root:not([data-theme='light']) .logo-dark { display: block; }
-}
-
 @layer base {
   html { scroll-behavior: smooth; }
   body { @apply bg-paper text-ink font-sans antialiased; }
@@ -131,3 +122,5 @@
   .reveal { opacity: 1; transform: none; filter: none; }
   .word-rise > span { transform: none; }
 }
+
+@keyframes fadeOut { from { opacity: .9; } to { opacity: 0; } }

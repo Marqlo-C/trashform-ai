@@ -36,6 +36,10 @@ class Config:
     def analytics_file(self) -> Path:
         return self.data_dir / 'recycling_analytics.json'
 
+    @property
+    def feedback_file(self) -> Path:
+        return self.data_dir / 'feedback.jsonl'
+
     @classmethod
     def from_env(cls) -> Config:
         load_dotenv(PROJECT_ROOT / '.env')

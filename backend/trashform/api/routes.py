@@ -49,20 +49,46 @@ def materials():
     return jsonify([_material_payload(name) for name in MATERIAL_MAPPING])
 
 
-@bp.post('/predict')
-def predict():
-    upload = request.files.get('image')
+def _read_upload(field: str = 'image') -> bytes:
+    upload = request.files.get(field)
     if upload is None or not upload.filename:
         raise BadRequest('Attach an image in the "image" field.')
     ext = upload.filename.rsplit('.', 1)[-1].lower() if '.' in upload.filename else ''
     if ext not in ALLOWED_EXTENSIONS:
         raise BadRequest(f'Unsupported file type. Use one of: {", ".join(sorted(ALLOWED_EXTENSIONS))}.')
+    return upload.read()
 
-    svc = _services()
+
+def _classify(image_bytes: bytes):
     try:
-        prediction = svc.classifier.predict(upload.read())
+        return _services().classifier.predict(image_bytes)
     except InvalidImageError as exc:
         raise BadRequest(str(exc)) from exc
+
+
+def _alternatives(prediction) -> list[dict]:
+    top = sorted(prediction.probabilities.items(), key=lambda kv: -kv[1])[:3]
+    return [
+        {'slug': material_slug(n), 'name': MATERIAL_MAPPING[n]['display_name'], 'confidence': round(p, 4)}
+        for n, p in top
+    ]
+
+
+@bp.post('/classify')
+def classify():
+    """Fast path for the live camera: classification only, nothing recorded, no Claude calls."""
+    prediction = _classify(_read_upload())
+    return jsonify({
+        'material': _material_payload(prediction.class_name),
+        'confidence': round(prediction.confidence, 4),
+        'alternatives': _alternatives(prediction),
+    })
+
+
+@bp.post('/predict')
+def predict():
+    svc = _services()
+    prediction = _classify(_read_upload())
 
     class_name = prediction.class_name
     material = MATERIAL_MAPPING[class_name]
@@ -77,14 +103,10 @@ def predict():
         location=location.label,
     )
 
-    top = sorted(prediction.probabilities.items(), key=lambda kv: -kv[1])[:3]
     return jsonify({
         'material': _material_payload(class_name),
         'confidence': round(prediction.confidence, 4),
-        'alternatives': [
-            {'slug': material_slug(n), 'name': MATERIAL_MAPPING[n]['display_name'], 'confidence': round(p, 4)}
-            for n, p in top
-        ],
+        'alternatives': _alternatives(prediction),
         'impact': impact,
         'guidance': svc.advisor.tips(class_name),
         'centers': svc.advisor.recycling_centers(class_name, location),
@@ -106,6 +128,24 @@ def centers(slug: str):
     })
 
 
+@bp.post('/feedback')
+def feedback():
+    body = request.get_json(silent=True) or {}
+    predicted, actual = body.get('predicted'), body.get('actual')
+    if predicted not in SLUG_TO_CLASS or actual not in SLUG_TO_CLASS:
+        raise BadRequest('"predicted" and "actual" must be material slugs from /api/materials.')
+    confidence = body.get('confidence')
+    if confidence is not None and not isinstance(confidence, (int, float)):
+        raise BadRequest('"confidence" must be a number.')
+    _services().feedback.add(predicted=predicted, actual=actual, confidence=confidence)
+    return jsonify(_services().feedback.summary()), 201
+
+
+@bp.get('/feedback')
+def feedback_summary():
+    return jsonify(_services().feedback.summary())
+
+
 @bp.get('/analytics')
 def analytics():
     return jsonify(_services().analytics.summary())
@@ -114,4 +154,5 @@ def analytics():
 @bp.delete('/analytics')
 def reset_analytics():
     _services().analytics.reset()
+    _services().feedback.reset()
     return '', 204

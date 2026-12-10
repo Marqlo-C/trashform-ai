@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CATEGORY_INFO, mass, number, relativeTime } from '../lib/format';
 import { Chapter } from './Chapter';
 import { CountUp, Reveal } from './Motion';
-import type { Analytics } from '../lib/types';
+import type { Analytics, FeedbackSummary } from '../lib/types';
 
 function Tile({ label, value, format, hint }: { label: string; value: number; format: (n: number) => string; hint: string }) {
   return (
@@ -14,7 +14,46 @@ function Tile({ label, value, format, hint }: { label: string; value: number; fo
   );
 }
 
-export function ImpactDashboard({ analytics, onReset }: { analytics: Analytics | null; onReset: () => void }) {
+function ModelReport({ feedback }: { feedback: FeedbackSummary | null }) {
+  const acc = feedback?.accuracy ?? null;
+  const r = 26;
+  const circ = 2 * Math.PI * r;
+  return (
+    <div className="mt-8 border-t border-line pt-6">
+      <h3 className="font-serif text-xl">Model report card</h3>
+      {!feedback || feedback.total === 0 ? (
+        <p className="mt-2 text-sm text-ink-3">
+          Answer “Did we get it right?” on a result and you’ll see how accurate the model really is on your trash.
+        </p>
+      ) : (
+        <div className="mt-4 flex items-center gap-5">
+          <svg viewBox="0 0 64 64" className="h-20 w-20 shrink-0 -rotate-90" aria-hidden="true">
+            <circle cx="32" cy="32" r={r} fill="none" strokeWidth="6" className="stroke-sunk" />
+            <circle
+              cx="32" cy="32" r={r} fill="none" strokeWidth="6" strokeLinecap="round"
+              className="stroke-leaf transition-[stroke-dashoffset] duration-1000"
+              strokeDasharray={circ}
+              strokeDashoffset={circ * (1 - (acc ?? 0))}
+            />
+          </svg>
+          <div className="text-sm">
+            <p className="font-serif text-3xl">{Math.round((acc ?? 0) * 100)}%</p>
+            <p className="text-ink-3">right on {feedback.correct} of {feedback.total} rated items</p>
+            {feedback.confusions[0] && (
+              <p className="mt-1 font-mono text-[11px] text-ink-3">
+                most confused: {feedback.confusions[0].predicted} → {feedback.confusions[0].actual} ×{feedback.confusions[0].count}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ImpactDashboard({
+  analytics, feedback, onReset,
+}: { analytics: Analytics | null; feedback: FeedbackSummary | null; onReset: () => void }) {
   const [confirming, setConfirming] = useState(false);
 
   if (!analytics) {
@@ -107,6 +146,7 @@ export function ImpactDashboard({ analytics, onReset }: { analytics: Analytics |
                 </li>
               ))}
             </ul>
+            <ModelReport feedback={feedback} />
           </div>
         </Reveal>
       )}

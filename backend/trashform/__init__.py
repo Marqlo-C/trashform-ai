@@ -11,6 +11,7 @@ from .config import Config
 from .services.advisor import Advisor
 from .services.analytics import AnalyticsStore
 from .services.classifier import Classifier, KerasClassifier
+from .services.feedback import FeedbackStore
 
 __version__ = '2.0.0'
 
@@ -21,6 +22,7 @@ class Services:
     classifier: Classifier
     advisor: Advisor
     analytics: AnalyticsStore
+    feedback: FeedbackStore
 
 
 def create_app(config: Config | None = None, *, classifier: Classifier | None = None,
@@ -36,6 +38,7 @@ def create_app(config: Config | None = None, *, classifier: Classifier | None = 
         classifier=classifier or KerasClassifier(config.model_path),
         advisor=advisor or Advisor(config.claude_api_key, config.claude_model),
         analytics=AnalyticsStore(config.analytics_file),
+        feedback=FeedbackStore(config.feedback_file),
     )
 
     from .api.routes import bp

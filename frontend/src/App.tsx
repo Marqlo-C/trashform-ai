@@ -12,16 +12,18 @@ import { Footer } from './components/Footer';
 import { DotField } from './components/DotField';
 import { ripple } from './lib/ripple';
 import { api } from './lib/api';
-import type { Analytics, Health, PredictResult } from './lib/types';
+import type { Analytics, FeedbackSummary, Health, PredictResult } from './lib/types';
 
 export default function App() {
   const [health, setHealth] = useState<Health | null>(null);
   const [result, setResult] = useState<PredictResult | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
+  const [feedback, setFeedback] = useState<FeedbackSummary | null>(null);
 
   const refreshAnalytics = useCallback(() => {
     api.analytics().then(setAnalytics).catch(() => setAnalytics(null));
+    api.feedback().then(setFeedback).catch(() => setFeedback(null));
   }, []);
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export default function App() {
       <Nav health={health} />
       <main>
         <Hero onResult={handleResult} />
-        {result && preview && <Results key={preview} result={result} preview={preview} />}
+        {result && preview && <Results key={preview} result={result} preview={preview} onFeedback={refreshAnalytics} />}
         <Problem />
         <Chapter
           id="guide"
@@ -67,7 +69,7 @@ export default function App() {
         >
           <SortGame />
         </Chapter>
-        <ImpactDashboard analytics={analytics} onReset={() => api.resetAnalytics().then(refreshAnalytics)} />
+        <ImpactDashboard analytics={analytics} feedback={feedback} onReset={() => api.resetAnalytics().then(refreshAnalytics)} />
         <HowItWorks />
       </main>
       <Footer />

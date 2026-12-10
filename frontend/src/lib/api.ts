@@ -1,4 +1,4 @@
-import type { Analytics, Health, PredictResult } from './types';
+import type { Analytics, ClassifyResult, FeedbackSummary, Health, Material, PredictResult } from './types';
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) {
@@ -29,4 +29,17 @@ export const api = {
     if (location) form.append('location', location);
     return request<PredictResult>('/api/predict', { method: 'POST', body: form });
   },
+  classify: (image: Blob, signal?: AbortSignal) => {
+    const form = new FormData();
+    form.append('image', image, 'frame.jpg');
+    return request<ClassifyResult>('/api/classify', { method: 'POST', body: form, signal });
+  },
+  materials: () => request<Material[]>('/api/materials'),
+  feedback: () => request<FeedbackSummary>('/api/feedback'),
+  sendFeedback: (predicted: string, actual: string, confidence: number) =>
+    request<FeedbackSummary>('/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ predicted, actual, confidence }),
+    }),
 };

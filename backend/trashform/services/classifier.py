@@ -60,6 +60,7 @@ class KerasClassifier:
         self.model_path = Path(model_path)
         self._model = None
         self._lock = threading.Lock()
+        self._infer_lock = threading.Lock()
 
     @property
     def ready(self) -> bool:
@@ -80,7 +81,12 @@ class KerasClassifier:
 
     def predict(self, image_bytes: bytes) -> Prediction:
         img = load_image(image_bytes)
-        probs = self._get_model().predict(preprocess(img), verbose=0)[0]
+        batch = preprocess(img)
+        model = self._get_model()
+        # Direct call is much faster than model.predict() for a single image,
+        # which matters for the live camera; the lock keeps TF calls serialized.
+        with self._infer_lock:
+            probs = np.asarray(model(batch, training=False))[0]
         idx = int(np.argmax(probs))
         return Prediction(
             class_name=CLASS_NAMES[idx],

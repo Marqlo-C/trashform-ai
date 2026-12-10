@@ -1,6 +1,7 @@
 import { CATEGORY_INFO, mass, number, percent } from '../lib/format';
 import type { PredictResult } from '../lib/types';
 import { CountUp, Reveal } from './Motion';
+import { FeedbackPrompt } from './FeedbackPrompt';
 
 function Stat({ label, value, format, sub }: { label: string; value: number; format: (n: number) => string; sub?: string }) {
   return (
@@ -20,7 +21,7 @@ function SourceTag({ source }: { source: 'claude' | 'fallback' }) {
   );
 }
 
-export function Results({ result, preview }: { result: PredictResult; preview: string }) {
+export function Results({ result, preview, onFeedback }: { result: PredictResult; preview: string; onFeedback: () => void }) {
   const { material, confidence, alternatives, impact, guidance, centers, location } = result;
   const category = CATEGORY_INFO[material.category];
 
@@ -66,6 +67,7 @@ export function Results({ result, preview }: { result: PredictResult; preview: s
                   </ul>
                 )}
               </div>
+              <FeedbackPrompt predicted={material} confidence={confidence} onSent={onFeedback} />
             </div>
           </Reveal>
 

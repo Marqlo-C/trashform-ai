@@ -97,3 +97,16 @@ export interface Analytics {
   achievements: Achievement[];
   projections: { yearly_items: number; yearly_co2_kg: number };
 }
+
+export interface ClassifyResult {
+  material: Material;
+  confidence: number;
+  alternatives: { slug: string; name: string; confidence: number }[];
+}
+
+export interface FeedbackSummary {
+  total: number;
+  correct: number;
+  accuracy: number | null;
+  confusions: { predicted: string; actual: string; count: number }[];
+}

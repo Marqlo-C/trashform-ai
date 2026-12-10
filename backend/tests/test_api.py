@@ -119,3 +119,45 @@ def test_unexpected_errors_return_json(config):
     res = upload(client)
     assert res.status_code == 500
     assert 'boom' not in res.get_json()['error']
+
+
+def test_classify_is_fast_path_without_side_effects(client):
+    res = client.post('/api/classify', data={'image': (make_image(), 'frame.jpg')},
+                      content_type='multipart/form-data')
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body['material']['slug'] == 'plastic'
+    assert 'guidance' not in body and 'centers' not in body
+    assert client.get('/api/analytics').get_json()['summary']['total_items'] == 0
+
+
+def test_classify_validates_upload(client):
+    res = client.post('/api/classify', data={}, content_type='multipart/form-data')
+    assert res.status_code == 400
+
+
+def test_feedback_records_and_summarizes(client):
+    for actual in ('plastic', 'glass', 'glass'):
+        res = client.post('/api/feedback', json={'predicted': 'plastic', 'actual': actual, 'confidence': 0.8})
+        assert res.status_code == 201
+    summary = client.get('/api/feedback').get_json()
+    assert summary['total'] == 3
+    assert summary['correct'] == 1
+    assert summary['accuracy'] == 0.3333
+    assert summary['confusions'] == [{'predicted': 'plastic', 'actual': 'glass', 'count': 2}]
+
+
+def test_feedback_rejects_unknown_materials(client):
+    res = client.post('/api/feedback', json={'predicted': 'plastic', 'actual': 'kryptonite'})
+    assert res.status_code == 400
+
+
+def test_feedback_rejects_bad_confidence(client):
+    res = client.post('/api/feedback', json={'predicted': 'plastic', 'actual': 'glass', 'confidence': 'high'})
+    assert res.status_code == 400
+
+
+def test_reset_clears_feedback_too(client):
+    client.post('/api/feedback', json={'predicted': 'plastic', 'actual': 'glass'})
+    client.delete('/api/analytics')
+    assert client.get('/api/feedback').get_json()['total'] == 0
