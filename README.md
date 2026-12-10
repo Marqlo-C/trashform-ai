@@ -109,6 +109,26 @@ flowchart LR
 - **Python serves the open-ended part.** One serverless function sends the material and city to Claude in a single call and returns tips plus up to three nearby drop-offs. It caches repeat questions, rate-limits each client, caps everything it passes along, and falls back to built-in guidance on any failure.
 - **One source of truth.** The 10 materials, their carbon factors and the offline tips live in `shared/`, read by both the TypeScript and the Python code.
 
+### When the model doesn't know
+
+The classifier scores over 90% on held-out images from its training set, but that set only contains waste, and the model has no "none of these" answer. Shown a face or a blank wall, it still picks one of its 10 classes, often with 84–99% confidence. Brown things drift toward cardboard.
+
+Rather than retrain, the app checks how much to trust each answer:
+
+| Test image | Model alone | With the checks |
+| --- | --- | --- |
+| Cardboard box (real photo) | Cardboard, 99% | Cardboard ✓ |
+| Drawn brown face | Textiles, 84% | "Not sure": pick Textiles, Paper or Footwear |
+| Plain gray frame | Organic Waste, 84% | "Doesn't look like something I know" |
+| Blank wall | Metal | "Doesn't look like something I know" |
+
+- **Confidence bar:** a verdict needs at least 90% and a 30-point lead over the runner-up; otherwise you pick from the top three.
+- **Blank-frame check:** if brightness barely varies across the image, it's treated as unknown however confident the model is.
+- **Mirror averaging:** each photo is also classified flipped, and the two answers are averaged.
+- **Corrections count:** your pick replaces the result and is logged, feeding the model report card.
+
+What this can't catch is a *confident* mistake on a real-world photo, such as a face scoring 95% cardboard. The real fix is retraining with an "other" class (photos of people, rooms and hands) plus hue augmentation, so color stops being a shortcut.
+
 Why it's built this way, and what it replaced: [docs/decisions](docs/decisions/0001-browser-inference-and-serverless-api.md).
 
 ### API
