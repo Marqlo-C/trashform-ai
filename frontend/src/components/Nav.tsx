@@ -1,6 +1,7 @@
 import type { Health } from '../lib/types';
 import { ThemeToggle } from './ThemeToggle';
 import { ScrollProgress } from './ScrollProgress';
+import { Wordmark } from './Logo';
 
 const links = [
   { href: '#why', label: 'Why' },
@@ -19,8 +20,7 @@ export function Nav({ health }: { health: Health | null }) {
     <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/75 backdrop-blur-md">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8" aria-label="Main">
         <a href="#top" className="flex items-center" aria-label="Trashform home">
-          <img src="/logo-wordmark.png" alt="Trashform" className="logo-light h-8 w-auto" />
-          <img src="/logo-wordmark-light.png" alt="Trashform" className="logo-dark h-8 w-auto" />
+          <Wordmark />
         </a>
         <div className="flex items-center gap-4 lg:gap-6">
           <ul className="hidden items-center gap-5 text-sm text-ink-2 lg:flex">

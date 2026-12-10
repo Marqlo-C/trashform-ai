@@ -34,3 +34,4 @@ frontend/dist/
 .pytest_cache/
 .ruff_cache/
 .coverage
+frontend/*.tsbuildinfo

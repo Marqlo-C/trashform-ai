@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 
-const SPACING = 26;
-const RADIUS = 170; // cursor influence, px
-const PUSH = 12; // max displacement, px
+const SPACING = 24;
+const RADIUS = 115; // cursor influence, px
+const PUSH = 5; // max displacement, px
 const RIPPLE_SPEED = 0.9; // px per ms
-const RIPPLE_WIDTH = 90;
+const RIPPLE_WIDTH = 70;
 const RIPPLE_LIFE = 1600; // ms
 
 type Ripple = { x: number; y: number; start: number; strength: number };
@@ -82,16 +82,16 @@ export function DotField() {
               const fade = 1 - age / RIPPLE_LIFE;
               const e = band * band * fade * r.strength;
               energy = Math.max(energy, e);
-              const k = (e * 6) / (d || 1);
+              const k = (e * 3) / (d || 1);
               x += (gx - r.x) * k;
               y += (gy - r.y) * k;
             }
           }
 
-          const radius = 0.9 + energy * 2.4;
-          const a = 0.13 + energy * 0.75;
+          const radius = 0.85 + energy * 1.25;
+          const a = 0.11 + energy * 0.42;
           const c = energy > 0.02
-            ? [0, 1, 2].map((i) => Math.round(ink[i] + (leaf[i] - ink[i]) * Math.min(1, energy * 1.4)))
+            ? [0, 1, 2].map((i) => Math.round(ink[i] + (leaf[i] - ink[i]) * Math.min(1, energy * 1.2)))
             : ink;
           ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`;
           ctx.beginPath();
@@ -130,7 +130,7 @@ export function DotField() {
     };
     const onLeave = () => { inside = false; wake(); };
     const onDown = (e: PointerEvent) => {
-      ripples.push({ x: e.clientX, y: e.clientY, start: performance.now(), strength: 0.55 });
+      ripples.push({ x: e.clientX, y: e.clientY, start: performance.now(), strength: 0.35 });
       wake();
     };
     const onRipple = (e: Event) => {

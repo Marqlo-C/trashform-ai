@@ -1,6 +1,8 @@
 <p align="center">
-  <img src="frontend/public/logo-wordmark.png" alt="Trashform" width="260">
+  <img src="docs/logo.svg" alt="" width="96">
 </p>
+
+<h1 align="center">Trashform</h1>
 
 <p align="center">
   <strong>Snap a photo of anything you're about to throw away. Trashform tells you what it's made of,<br>which bin it belongs in, where to take it, and how much carbon you save by getting it right.</strong>
@@ -23,9 +25,11 @@
 ## Features
 
 - **Material recognition.** A MobileNetV2 network, fine-tuned with transfer learning, sorts a photo into 10 classes: battery, organic, cardboard, textiles, glass, metal, paper, plastic, footwear, and general waste. It shows its confidence and runner-up guesses.
+- **Live camera mode.** Point your camera at an item and the label updates a few times a second; brackets lock on when the answer is stable, then one tap runs the full analysis. Frames are downscaled and classified on a lightweight endpoint, and nothing is stored.
 - **Clear disposal verdict.** Each class maps to recyclable, compostable, donate, hazardous, or landfill, in plain language.
 - **Local guidance from Claude.** Nearby drop-off locations (linked to Google Maps) and practical, material-specific tips. Without an API key, the app falls back to built-in guidance instead of failing.
 - **Impact estimates.** CO₂, driving miles, energy, and water saved, using EPA and Carbon Trust factors scaled by the item's estimated size.
+- **Feedback loop.** "Did we get it right?" on every result. Corrections are saved as labels only (never the photo) and power a model report card with real-world accuracy and the most common mix-ups.
 - **Personal dashboard.** Running totals, a breakdown by material, recent history, yearly projections, and achievements.
 - **"Which bin?" guide.** Search 40+ everyday items that trip people up (pizza boxes, coffee cups, batteries) and filter by bin. Works with no photo and no AI.
 - **Sorting game.** Eight random items, five bins, number-key shortcuts, streaks and a saved best score.
@@ -98,11 +102,14 @@ Copy `.env.example` to `.env`. Every setting is optional.
 
 | Method   | Route                         | Description                                                     |
 | -------- | ----------------------------- | --------------------------------------------------------------- |
-| `POST`   | `/api/predict`                | Classify an image (`multipart/form-data`: `image`, optional `location`) |
+| `POST`   | `/api/predict`                | Full analysis of an image (`multipart/form-data`: `image`, optional `location`) |
+| `POST`   | `/api/classify`               | Classification only, for the live camera (nothing recorded)     |
+| `POST`   | `/api/feedback`               | Record a correction: `{"predicted", "actual", "confidence"}`    |
+| `GET`    | `/api/feedback`               | Accuracy and most common confusions from feedback               |
 | `GET`    | `/api/centers/<material>`     | Drop-off locations for a material (`?city=` optional)           |
 | `GET`    | `/api/materials`              | All supported materials                                         |
 | `GET`    | `/api/analytics`              | Totals, breakdowns, achievements, projections                   |
-| `DELETE` | `/api/analytics`              | Clear history                                                   |
+| `DELETE` | `/api/analytics`              | Clear history and feedback                                      |
 | `GET`    | `/api/health`                 | Server, model and Claude status                                 |
 
 Errors are always JSON: `{"error": "...", "status": 400}`.
@@ -127,7 +134,7 @@ Errors are always JSON: `{"error": "...", "status": 400}`.
 
 ```bash
 pip install -r requirements-dev.txt
-pytest --cov=trashform     # 57 tests, ~92% coverage, no TensorFlow needed
+pytest --cov=trashform     # 66 tests, no TensorFlow needed
 ruff check backend
 
 cd frontend
